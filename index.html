@@ -11,32 +11,34 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700;900&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="ui.css?v=23">
+<link rel="stylesheet" href="ui.css?v=24">
 <script src="log.js?v=6"></script>
 <style>
-.finder{position:relative;border-radius:22px;overflow:hidden;background:#0d1326;aspect-ratio:4/3;margin:12px 0 0}
+.finder{position:relative;border-radius:var(--r);overflow:hidden;background:#0d1326;aspect-ratio:4/3;margin:0}
 .finder video{width:100%;height:100%;object-fit:cover;display:block}
 .finder .frame{position:absolute;inset:14% 22%;pointer-events:none}
-.finder .frame i{position:absolute;width:34px;height:34px;border:5px solid #fff;border-radius:6px}
+.finder .frame i{position:absolute;width:32px;height:32px;border:4px solid #fff;border-radius:6px}
 .finder .frame i:nth-child(1){left:0;top:0;border-right:0;border-bottom:0}
 .finder .frame i:nth-child(2){right:0;top:0;border-left:0;border-bottom:0}
 .finder .frame i:nth-child(3){left:0;bottom:0;border-right:0;border-top:0}
 .finder .frame i:nth-child(4){right:0;bottom:0;border-left:0;border-top:0}
-.finder .hint{position:absolute;left:10px;right:10px;bottom:10px;text-align:center;color:#fff;font-family:var(--round);font-weight:700;font-size:14px;text-shadow:0 1px 4px #000}
+.finder .hint{position:absolute;left:10px;right:10px;bottom:10px;text-align:center;color:#fff;font-weight:700;font-size:14px;text-shadow:0 1px 4px #000}
 .finder .start{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:20px}
-.result{display:flex;align-items:center;gap:16px;border-radius:18px;padding:16px;margin:12px 0;background:var(--paper);border:1px solid var(--line);min-height:138px}
-.result .who{font-family:var(--round);font-weight:900;font-size:30px;line-height:1.2}
-.result .what{font-size:16px;font-weight:700;margin-top:4px;white-space:pre-line}
+.result{display:flex;align-items:center;gap:16px;border-radius:var(--r);padding:16px;margin:12px 0;background:var(--paper);border:1px solid var(--line);min-height:138px}
+.result .who{font-weight:700;font-size:26px;line-height:1.3}
+.result .what{font-size:15px;font-weight:700;margin-top:4px;white-space:pre-line}
 .result.r-ok{background:var(--here-bg);color:var(--here-ink);border-color:transparent}
 .result.r-out{background:var(--gone-bg);color:var(--gone-ink);border-color:transparent}
 .result.r-warn{background:var(--yet-bg);color:var(--yet-ink);border-color:transparent}
-.result.r-ng{background:var(--late-bg);color:#8f1d15;border-color:transparent}
+.result.r-ng{background:var(--late-bg);color:var(--late-ink);border-color:transparent}
 .result.r-idle{color:var(--ink-2)}
 .result.r-idle .stamp{opacity:.25}
-.list{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:12px;margin:0 0 12px}
+.list{background:var(--paper);border:1px solid var(--line);border-radius:var(--r);padding:10px;margin:0 0 12px}
+.list.sec{border-color:transparent}
+.list.s-yet{background:var(--yet-bg)}.list.s-here{background:var(--here-bg)}.list.s-gone{background:var(--gone-bg)}
 .list .chips{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
 .manual{display:flex;gap:8px}.manual input{flex:1}.manual button{width:auto;margin:0;white-space:nowrap;padding:0 18px;font-size:16px}
-#code{letter-spacing:.18em;text-transform:uppercase;text-align:center;font-family:var(--round);font-weight:900;font-size:26px}
+#code{letter-spacing:.18em;text-transform:uppercase;text-align:center;font-weight:700;font-size:24px}
 </style>
 </head>
 <body>
@@ -99,8 +101,8 @@
 <div id="sheet" class="sheet hide"><div class="sheet-in" id="sheetIn"></div></div>
 
 <nav class="dock hide" id="dock"><div class="dock-in">
-  <a href="./" class="on"><b>▣</b>受付</a>
-  <a href="kanri.html"><b>☰</b>運営</a>
+  <a href="./" class="on"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M8 8h3v3H8zM13 13h3v3h-3zM13 8h3M8 13v3"/></svg>受付</a>
+  <a href="kanri.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg>運営</a>
 </div></nav>
 
 <script src="jsQR.js"></script>

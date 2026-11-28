@@ -12,17 +12,31 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700;900&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="ui.css?v=23">
+<link rel="stylesheet" href="ui.css?v=24">
 <script src="log.js?v=8"></script>
 <style>
 body{padding-bottom:24px}
 #code{letter-spacing:.12em;text-transform:uppercase;font-weight:700}
-.or{margin:16px 0 6px;font-size:13px;color:var(--ink-2);font-weight:700}
-.btn+.btn{margin-top:10px}
-#out{margin-top:10px}
-#linkBox .foot{margin-bottom:6px}
-#formCard>div+div{margin-top:26px}
-#inCard .note{margin:0 0 14px}
+/* 面の中の区切り：入り方ごとに、細い線で分ける */
+#formCard>div:not(.hide)~div{margin-top:20px;padding-top:18px;border-top:1px solid var(--line)}
+.or{margin:20px 0 0;padding-top:16px;border-top:1px solid var(--line);font-size:13px;font-weight:700;color:var(--ink-2)}
+#oauthSec .or{margin-top:0;padding-top:0;border-top:0}
+#out{margin-top:22px}
+#linkBox .foot,#pkBox .foot{margin-top:10px}
+#inCard .note{margin:12px 0 4px}
+/* 開いて読む説明、開いて使う登録コードの欄 */
+.fold{margin-top:12px}
+.fold>summary{color:var(--brand);font-size:14px;line-height:1.6;padding:4px 0 4px 1.3em;text-indent:-1.3em}
+.fold.fixed{margin-top:0}
+.fold.fixed>summary{pointer-events:none;list-style:none;color:var(--ink);font-size:18px;padding:0;text-indent:0}
+.fold.fixed>summary::-webkit-details-marker{display:none}
+#codeDet{margin-top:0}
+/* Discord のボタン：Discord の色（ブループル）と、Discord のマーク。マークの形と色は、変えずに使う */
+#discord,#linkDiscord{background-repeat:no-repeat;background-position:16px 50%;background-size:24px 24px;padding-left:48px;padding-right:48px}
+#discord{background-color:var(--discord);border-color:var(--discord);color:#fff;background-image:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Cpath fill=%22%23fff%22 d=%22M20.317 4.3698a19.7913 19.7913 0 00-4.8851-1.5152.0741.0741 0 00-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 00-.0785-.037 19.7363 19.7363 0 00-4.8852 1.515.0699.0699 0 00-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 00.0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 00.0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 00-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 01-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 01.0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 01.0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 01-.0066.1276 12.2986 12.2986 0 01-1.873.8914.0766.0766 0 00-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 00.0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 00.0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 00-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1568 2.4189Z%22/%3E%3C/svg%3E")}
+#linkDiscord{background-image:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Cpath fill=%22%235865F2%22 d=%22M20.317 4.3698a19.7913 19.7913 0 00-4.8851-1.5152.0741.0741 0 00-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 00-.0785-.037 19.7363 19.7363 0 00-4.8852 1.515.0699.0699 0 00-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 00.0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 00.0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 00-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 01-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 01.0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 01.0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 01-.0066.1276 12.2986 12.2986 0 01-1.873.8914.0766.0766 0 00-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 00.0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 00.0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 00-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1568 2.4189Z%22/%3E%3C/svg%3E")}
+#linkDiscord:not(.quiet){background-color:var(--discord);border-color:var(--discord);color:#fff;background-image:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Cpath fill=%22%23fff%22 d=%22M20.317 4.3698a19.7913 19.7913 0 00-4.8851-1.5152.0741.0741 0 00-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 00-.0785-.037 19.7363 19.7363 0 00-4.8852 1.515.0699.0699 0 00-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 00.0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 00.0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 00-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 01-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 01.0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 01.0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 01-.0066.1276 12.2986 12.2986 0 01-1.873.8914.0766.0766 0 00-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 00.0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 00.0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 00-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1568 2.4189Z%22/%3E%3C/svg%3E")}
+@media (hover:hover){#discord:hover:not(:disabled),#linkDiscord:not(.quiet):hover:not(:disabled){background-color:#4752c4;border-color:#4752c4}}
 </style>
 </head>
 <body>
@@ -43,17 +57,23 @@ body{padding-bottom:24px}
 
 <div class="card hide" id="formCard">
   <div id="codeSec">
-    <h2 id="codeH">登録コードで入る</h2>
-    <p class="txt" id="codeTxt"></p>
-    <label for="code">登録コード（8文字）</label>
-    <input id="code" autocomplete="off" autocapitalize="characters" placeholder="XXXX-XXXX" maxlength="12">
-    <button id="go" class="btn">ログインする</button>
+    <details id="codeDet" class="fold fixed" open>
+      <summary id="codeH">登録コードで入る</summary>
+      <p class="txt" id="codeTxt"></p>
+      <label for="code">登録コード（8文字）</label>
+      <input id="code" autocomplete="off" autocapitalize="characters" placeholder="XXXX-XXXX" maxlength="12">
+      <button id="go" class="btn">ログインする</button>
+    </details>
   </div>
   <div id="pkSec" class="hide">
     <h2>パスキーでログイン</h2>
-    <p class="txt">この端末に登録したパスキーを、顔、指、または端末の暗証番号で確かめて入ります。Discordを使わない人は、この方法で入ります。Discordを使っている人も、使えます。</p>
-    <p class="txt">はじめて使う人は、先に登録が要ります。Discordを使わない人は、運営から届いた招待リンクを開いて登録します。Discordを使っている人は、Discordで入ったあとに、この画面を開くと登録できます。</p>
+    <p class="txt">この端末に登録したパスキーを、顔、指、または端末の暗証番号で確かめて入ります。</p>
     <button id="passkey" class="btn" type="button">パスキーでログイン</button>
+    <details class="fold">
+      <summary>パスキーを、はじめて使う人へ</summary>
+      <p class="txt">Discordを使わない人は、この方法で入ります。Discordを使っている人も、使えます。</p>
+      <p class="txt">はじめて使う人は、先に登録が要ります。Discordを使わない人は、運営から届いた招待リンクを開いて登録します。Discordを使っている人は、Discordで入ったあとに、この画面を開くと登録できます。</p>
+    </details>
   </div>
   <div id="oauthSec" class="hide">
     <h2 id="oauthH" class="hide">DiscordかGoogleでログイン</h2>
@@ -127,14 +147,17 @@ function when(x){var m=/^\d{4}-(\d\d)-(\d\d) (\d\d):(\d\d)/.exec(String(x||''));
 // ログインの画面のならび。GoogleかDiscordが使えるときは、それを上に出し、登録コードは「招待リンクを開けない人」のものとして下に出す。
 // どちらも準備中のあいだは、これまでどおり、登録コードを上に出す
 function providers(p){PV=p||{};var any=anyOn(),ao=anyO();
-// おすすめは、Discordでのログイン。Discordが使えるときは、Discordのボタンを目立たせて「おすすめ」と書き、Googleはひかえめに出す
-['google','discord'].forEach(function(k){var on=!!PV[k];$(k).disabled=!on;$(k).className=((on&&(k==='discord'||!PV.discord))?'btn':'btn quiet')+(on?'':' hide');$(k).textContent=LABEL[k]+'でログイン'+((on&&k==='discord')?'（おすすめ）':'')});
+// おすすめは、Discordでのログイン。Discordが使えるときは、Discordのボタンを目立たせて、見出しの横に「おすすめ」の札を出す。Googleはひかえめに出す
+['google','discord'].forEach(function(k){var on=!!PV[k];$(k).disabled=!on;$(k).className=((on&&(k==='discord'||!PV.discord))?'btn':'btn quiet')+(on?'':' hide');$(k).textContent=LABEL[k]+'でログイン'});
 // ならび：DiscordやGoogle（使えるとき）→ パスキー（使えるとき）→ 登録コード。使えない方法は、ボタンも見出しも出さない
 var f=$('formCard'),ft=$('formFoot');['oauthSec','pkSec','codeSec'].forEach(function(i){f.insertBefore($(i),ft)});
 $('oauthSec').className=ao?'':'hide';$('oauthH').textContent=((PV.discord&&PV.google)?'DiscordかGoogle':PV.discord?'Discord':'Google')+'でログイン';
+if(PV.discord){var rc=document.createElement('span');rc.className='tag reco';rc.textContent='おすすめ';$('oauthH').appendChild(rc)}
 $('pkSec').className=PV.passkey?'':'hide';$('passkey').className=PV.discord?'btn quiet':'btn';
 $('oauthH').className=ao?'':'hide';$('oauthTxt').className=ao?'txt':'txt hide';$('oauthOr').className=ao?'or hide':'or';
 $('go').className=any?'btn quiet':'btn';
+// 登録コードの欄：ほかの入り方があるときは、たたんでおく（開けば使える）。登録コードだけのときは、開いたままにする
+var cd=$('codeDet');cd.className=any?'fold':'fold fixed';if(!any)cd.open=true;else if(!cd.dataset.set){cd.open=false}cd.dataset.set='1';$('codeH').tabIndex=any?0:-1;
 $('oauthTxt').textContent=(PV.discord?'Discordを使っている人は、Discordで入るのがおすすめです。運営が名簿に入れた、自分のアカウントで入れます。':'')+(PV.google?'Googleは、前に結びつけた、自分のアカウントで入れます。':'');
 $('codeH').textContent=any?'招待リンクを開けないときは、登録コードを入れる':'登録コードで入る';
 $('codeTxt').textContent=any?'運営から招待リンクを受け取った人は、リンクを開くだけで始められます。リンクを開けないときは、いっしょに届いた登録コード（8文字）を、ここに入れてください。使えるのは1回だけです。':'運営から受け取った、あなた専用の登録コードを入れてください。使えるのは1回だけで、そのあとは、この端末にログインしたままになります。';
