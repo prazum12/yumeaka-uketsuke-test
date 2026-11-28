@@ -69,10 +69,11 @@ return {key:(L&&L.token)||'',hash:'',out:function(){try{localStorage.removeItem(
     <input id="name" maxlength="12" autocomplete="off">
     <div id="realWrap" class="hide">
       <p class="txt" style="margin-top:16px">本名は、運営だけが見ます。ほかの人の画面には出ません。</p>
-      <label for="real">本名（姓と名のあいだは、空けてください）</label>
-      <input id="real" maxlength="40" autocomplete="name">
-      <label for="kana" style="margin-top:10px">ふりがな（ひらがなか、カタカナ）</label>
-      <input id="kana" maxlength="60" autocomplete="off">
+      <label for="real">本名（姓と名のあいだを、空けてください）</label>
+      <input id="real" maxlength="40" autocomplete="name" placeholder="山田 太郎">
+      <label for="kana" style="margin-top:10px">ふりがな（ひらがな）</label>
+      <input id="kana" maxlength="60" autocomplete="off" placeholder="やまだ たろう">
+      <small class="foot">全角の空白は、半角に直します。カタカナで入れたふりがなは、ひらがなに直します。</small>
     </div>
     <button id="ok" class="btn">この内容で確認する</button>
   </div>
@@ -161,10 +162,19 @@ var p=v.play();if(p&&p.catch)p.catch(function(){});$('hint').textContent='顔を
 .catch(function(e){if(my!==camTry)return;$('hint').textContent=(e.name==='NotAllowedError'?'カメラの使用が許可されていません。ブラウザの設定で許可してから、もう一度押してください':'カメラを開けませんでした（'+e.name+'）。もう一度「顔写真を撮る」を押してください');$('shutterWrap').className='shutter hide';$('shoot').className='btn'})}
 function closeCam(){stopCam();$('cam').className='cam hide';$('confirm').className='two hide';$('shoot').className='btn'}
 
+// 本名：全角の空白や、つづいた空白を、半角の空白1つに直す。ふりがな：カタカナや半角のカナを、ひらがなに直す（どちらも、入力欄を離れたときと、登録を押したときに直す）
+function fixReal(v){return String(v||'').replace(/[\s\u3000]+/g,' ').trim()}
+function fixKana(v){v=String(v||'');try{v=v.normalize('NFKC')}catch(e){}return v.replace(/[ァ-ヶ]/g,function(c){return String.fromCharCode(c.charCodeAt(0)-0x60)}).replace(/[\s\u3000]+/g,' ').trim()}
+$('real').addEventListener('blur',function(){$('real').value=fixReal($('real').value)});
+$('kana').addEventListener('blur',function(){$('kana').value=fixKana($('kana').value)});
 $('ok').onclick=function(){var n=$('name').value.replace(/\s+/g,' ').trim();if(!n){msg('ニックネームを入れてください。','ng');return}
 var o={op:'confirm',name:n};
-if(P&&P.needReal){var rl=$('real').value.replace(/[\s\u3000]+/g,' ').trim(),kn=$('kana').value.replace(/[\s\u3000]+/g,' ').trim();
-if(!rl){msg('本名を入れてください。','ng');return}if(!kn){msg('ふりがなを入れてください。','ng');return}o.real=rl;o.kana=kn}
+if(P&&P.needReal){var rl=fixReal($('real').value),kn=fixKana($('kana').value);$('real').value=rl;$('kana').value=kn;
+if(!rl){msg('本名を入れてください。','ng');return}
+if(!/^\S+( \S+)+$/.test(rl)){msg('本名は、姓と名のあいだを空けて入れてください（例：山田 太郎）。','ng');$('real').focus();return}
+if(!kn){msg('ふりがなを入れてください。','ng');return}
+if(!/^[ぁ-ゖー]+( [ぁ-ゖー]+)*$/.test(kn)){msg('ふりがなは、ひらがなで入れてください。','ng');$('kana').focus();return}
+o.real=rl;o.kana=kn}
 call(o,function(r){if(r&&r.profile&&!r.profile.needReal){$('real').value='';$('kana').value=''}render(r);window.scrollTo({top:0,behavior:'smooth'})})};
 $('shoot').onclick=function(){msg('');$('shoot').className='btn hide';startCam()};
 $('pcancel').onclick=closeCam;
