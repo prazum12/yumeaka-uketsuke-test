@@ -12,8 +12,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700;900&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="ui.css?v=24">
-<script src="log.js?v=6"></script>
+<link rel="stylesheet" href="ui.css?v=29">
+<script src="log.js?v=7"></script>
 <style>
 body{padding-bottom:24px}
 /* ネームプレートと同じ並び：紺の帯、色の線、大きなニックネーム、番号 */
@@ -67,6 +67,7 @@ return {key:(L&&L.token)||'',hash:'',out:function(){try{localStorage.removeItem(
     <p class="txt">ニックネームは、ネームプレートに載る名前です。ふだん、ほかの人に見えるのは、このニックネームだけです。変えたい場合は、ここで直してください。</p>
     <label for="name">ニックネーム（12文字まで）</label>
     <input id="name" maxlength="12" autocomplete="off">
+    <p id="realDone" class="txt hide" style="margin-top:16px">本名とふりがな：登録ずみ（この画面には出しません。見られるのは運営だけです。直すときは、運営に伝えてください）</p>
     <div id="realWrap" class="hide">
       <p class="txt" style="margin-top:16px">本名は、運営だけが見ます。ほかの人の画面には出ません。</p>
       <label for="real">本名（姓と名のあいだを、空けてください）</label>
@@ -80,7 +81,7 @@ return {key:(L&&L.token)||'',hash:'',out:function(){try{localStorage.removeItem(
 
   <div class="card hide" id="photoCard">
     <div class="step"><h2>顔写真を登録する</h2><span id="s2"></span></div>
-    <p class="txt" id="ptxt">運営だけが見られる写真です。受付で、顔と名前を確かめるために使います。いま撮らずに、あとで登録してもかまいません。運営が、活動日に受付で撮ることもできます。</p>
+    <p class="txt" id="ptxt">運営だけが見られる写真です。受付で、顔と名前を確かめるために使います。いま撮らずに、あとで登録してもかまいません。運営が、開館日に受付で撮ることもできます。</p>
     <div class="cam hide" id="cam">
       <video id="v" playsinline muted></video>
       <img id="shotImg" class="hide" alt="いま撮った写真">
@@ -128,7 +129,7 @@ if(r.photo)setFace(r.photo);else if(!P.hasPhoto)setFace('');
 if(P.confirmedAt){try{localStorage.setItem('yumeaka_confirmed_v1',String(P.no))}catch(e){}}
 $('s1').textContent=P.confirmedAt?'確認済み':'まだ';$('s1').className=P.confirmedAt?'done':'todo';
 // 本名がまだ入っていない人には、本名とふりがなの欄を出す（もう入っている人には出さない。本名そのものは、この画面には出さない）
-$('realWrap').className=P.needReal?'':'hide';$('regH').textContent=P.needReal?'はじめの登録':'登録の内容を確かめる';
+$('realWrap').className=P.needReal?'':'hide';$('realDone').className=P.needReal?'txt hide':'txt';$('regH').textContent=P.needReal?'はじめの登録':'登録の内容を確かめる';
 $('ok').textContent=P.needReal?'この内容で登録する':(P.confirmedAt?'ニックネームを直して、もう一度確認する':'この内容で確認する');
 // 顔写真は、設定が「入」のときだけ、本人が登録できる。撮らなくても先に進める。登録した写真は、この画面には出さない（見られるのは、運営だけ）
 $('photoCard').className=P.photoOn?'card':'card hide';$('s2').textContent=P.hasPhoto?'登録済み':'まだ（あとでもよい）';$('s2').className=P.hasPhoto?'done':'todo';

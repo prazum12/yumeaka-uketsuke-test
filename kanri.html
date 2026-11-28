@@ -11,9 +11,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700;900&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="ui.css?v=24">
-<script src="log.js?v=6"></script>
-<script src="cover.js?v=1"></script>
+<link rel="stylesheet" href="ui.css?v=29">
+<script src="log.js?v=7"></script>
+<script src="cover.js?v=4"></script>
 </head>
 <body>
 <header class="band"><div class="band-in">
@@ -22,9 +22,9 @@
 </div></header>
 <main>
 <div id="nav" class="pills hide">
-  <button data-tab="days" class="on">活動日</button>
+  <button data-tab="days" class="on">開館日</button>
   <button data-tab="people">登録の状況</button>
-  <button data-tab="plan">講座・活動日</button>
+  <button data-tab="plan">講座・開館日</button>
   <button data-tab="notice">お知らせ</button>
   <button data-tab="devices" id="tDevices">受付の端末</button>
 </div>
@@ -52,10 +52,10 @@ var me=null;try{me=JSON.parse(localStorage.getItem(STORE)||'null')}catch(e){}
 var LG=null;try{LG=JSON.parse(localStorage.getItem('yumeaka_login_v1')||'null')}catch(e){}
 if(LG&&LG.token){me=me||{device:'',key:''};me.token=LG.token}
 var busy=false;
-// 講座と活動日の画像：選びかけの内容を、画面を書き直しても残す。l＝講座、d＝活動日。ln・dn は、直すときの、いまの画像
+// 講座と開館日の画像：選びかけの内容を、画面を書き直しても残す。l＝講座、d＝開館日。ln・dn は、直すときの、いまの画像
 var CV={ln:'',lnid:'',dn:'',dnid:''};
-function cvReset(k){CV[k]=undefined;CV[k+'n']='';CV[k+'nid']=''}
-// 活動日の「到着予定の前の知らせ」：何分前に知らせるか。はじめは、1時間前と5分前
+function cvReset(k){CV[k]=undefined;CV[k+'e']=null;CV[k+'n']='';CV[k+'nid']=''}
+// 開館日の「到着予定の前の知らせ」：何分前に知らせるか。はじめは、1時間前と5分前
 var RMS=[[60,'1時間前'],[30,'30分前'],[15,'15分前'],[5,'5分前']],RM=[60,5];
 function rmRead(v){if(v===undefined||v===null||v==='')return [60,5];return String(v).split(',').map(Number).filter(function(n){return RMS.some(function(x){return x[0]===n})})}
 function rmText(v){var a=rmRead(v);return a.length?RMS.filter(function(x){return a.indexOf(x[0])>=0}).map(function(x){return x[1]}).join('・'):'なし'}
@@ -71,7 +71,7 @@ if(r.reload){if(r.self){msg('この端末を止めました。','ok');return}var
 render(r);if(!keep)msg('')}).catch(function(){busy=false;document.body.classList.remove('busy');$('load').className='loading hide';msg('通信に失敗しました。もう一度試してください。','ng')})}
 function resetAll(){if(busy)return;busy=true;document.body.classList.add('busy');msg('リセットしています。30秒ほど待ってください。','ok');var b=new URLSearchParams();b.set('op','reset');b.set('sure','reset');b.set('device',me.device);b.set('key',me.key);if(me.token)b.set('token',me.token);
 fetch(RESET,{method:'POST',body:b}).then(function(x){return x.json()}).then(function(r){busy=false;document.body.classList.remove('busy');if(r.auth===false){msg(r.message,'ng');return}if(r.reload){load(function(){msg(r.message,r.cls)})}else msg(r.message,r.cls||'ng')}).catch(function(){busy=false;document.body.classList.remove('busy');msg('通信に失敗しました。リセットが終わったかどうかは、少し待ってから開き直して確かめてください。','ng')})}
-// 講座・活動日の操作：断られたときは、入れた内容を残したまま知らせる
+// 講座・開館日の操作：断られたときは、入れた内容を残したまま知らせる
 function plan(o,clear,show){if(busy)return;busy=true;document.body.classList.add('busy');var b=new URLSearchParams();o.device=me.device;o.key=me.key;if(me.token)o.token=me.token;for(var k in o)b.set(k,o[k]);
 fetch(API,{method:'POST',body:b}).then(function(x){return x.json()}).then(function(r){busy=false;document.body.classList.remove('busy');if(r.auth===false){msg(r.message,'ng');return}
 if(r.done){(clear||[]).forEach(function(i){if(i==='cv:l')cvReset('l');else if(i==='cv:d'){cvReset('d');RM=[60,5]}else if($(i))$(i).value=''});load(function(){if(show)show(r);else msg(r.message+(r.secret?'\n\n'+r.secret:''),r.cls)})}else{msg(r.message,r.cls||'ng')}window.scrollTo({top:0,behavior:'smooth'})})
@@ -107,7 +107,7 @@ $('who').textContent=r.me.name+' さん'+(r.me.device?'の端末':'')+(r.me.isAd
 $('nav').className='pills';$('foot').className='';$('sheet').href=r.sheetUrl;
 $('tDevices').className='';
 var D=$('days');D.textContent='';
-if(!r.days.length)D.appendChild(el('div','card','これからの活動日は登録されていません。'));
+if(!r.days.length)D.appendChild(el('div','card','これからの開館日は登録されていません。'));
 r.days.forEach(function(d){
 var isToday=d.id===r.today;
 var toMin=function(t){var p=String(t).split(':');return p[0]*60+ +p[1]};
@@ -117,7 +117,7 @@ all.forEach(function(p){p.late=isToday&&p.status==='まだ'&&p.arr&&toMin(r.hm)>
 G.yet.sort(function(a,b){return (b.late?1:0)-(a.late?1:0)||(a.arr<b.arr?-1:1)});
 var c=el('div','card');
 var hd=el('div','dayhead');hd.appendChild(el('h2','',d.label+(isToday?'（今日）':'')));hd.appendChild(el('span','floor',d.floor));c.appendChild(hd);
-var m=el('div','meta');m.appendChild(el('div','','開いている時間 '+d.hours+'　みんながそろう時間 '+d.core));m.appendChild(el('div','','予約の締切 '+d.deadline+(d.closed?'（締切済み。変更と取り消しは受付中）':'')+'　メンバーの予約 '+d.kids.length+'人（いちばん重なる時間帯 '+(d.peak||0)+'人 / 席 '+(d.cap||10)+'人）'));c.appendChild(m);
+var m=el('div','meta');m.appendChild(el('div','','開館時間 '+d.hours));m.appendChild(el('div','','メンバーの予約 '+d.kids.length+'人（いちばん重なる時間帯 '+(d.peak||0)+'人 / 席 '+(d.cap||10)+'人）'+((d.walkin||[]).filter(function(p){return !p.guest}).length?'　飛び入り '+(d.walkin||[]).filter(function(p){return !p.guest}).length+'人':'')));c.appendChild(m);
 var tiles=el('div','tiles');
 [['yet','まだ来ていない',G.yet.length],['here','来ている',G.here.length],['gone','帰った',G.gone.length]].forEach(function(t){var b=el('div','tile t-'+t[0]);b.appendChild(el('div','num',String(t[2])));b.appendChild(el('div','lab',t[1]));tiles.appendChild(b)});
 c.appendChild(tiles);
@@ -129,7 +129,7 @@ if(!list.length){w.appendChild(el('div','empty',empty));c.appendChild(w);return}
 var g=el('div','chips');list.forEach(function(p){var ch=el('div','chip wa'+(p.late?' late':''));var av=el('span','ava',p.name.slice(0,1));av.dataset.no=p.no;ch.appendChild(av);var bd=el('div');ch.appendChild(bd);
 var top=el('div','ctop');top.appendChild(el('span','cname',p.name));if(p.real)top.appendChild(el('span','creal',p.real));
 if(p.adult)top.appendChild(el('span','badge b-adult',p.group==='運営'?'運営':'メンター'));
-if(p.guest)top.appendChild(el('span','badge b-walk','ゲスト'));else if(p.walkin)top.appendChild(el('span','badge b-walk','予約なし'));
+if(p.guest)top.appendChild(el('span','badge b-walk','ゲスト'));else if(p.walkin)top.appendChild(el('span','badge b-walk','飛び入り'));
 if(p.offDraft)top.appendChild(el('span','badge b-walk','控えに入っていない予約'));if(p.late)top.appendChild(el('span','badge b-late','未着'));if(r.me.photoOn&&!p.hasPhoto&&!p.guest)top.appendChild(el('span','badge b-nophoto','写真まだ'));bd.appendChild(top);
 var sub=key==='yet'?((p.arr?'到着予定 '+p.arr:'')+(p.time?'（'+p.time+'）':'')):key==='here'?('到着 '+p.at+(p.time?'　予定 '+p.time:'')):(p.at+'〜'+p.out+' にいた');
 bd.appendChild(el('div','csub','No. '+p.no+'　'+sub));g.appendChild(ch)});w.appendChild(g);c.appendChild(w)};
@@ -139,7 +139,7 @@ sec('gone','','帰った',G.gone,'まだ誰も帰っていません');
 // 順番待ち：受け付けた順。運営は、手で予約に切り替えたり、予約を順番待ちに戻したりできる
 if((d.waiters&&d.waiters.length)||(r.me.isAdmin&&d.kids.length)){var ww=el('div','sec s-yet');ww.appendChild(el('div','sechead','順番待ち　'+(d.waiters||[]).length+'人'));
 if(!(d.waiters||[]).length)ww.appendChild(el('div','empty','順番待ちの人はいません'));
-(d.waiters||[]).forEach(function(w){var row=el('div','lec');var lx=el('div','lectx');lx.appendChild(el('b','',w.order+'番目　'+w.name));lx.appendChild(el('span','','No. '+w.no+'　'+w.time+(w.cut?'　締切で打ち切り':'')+(w.mark?'　'+w.mark:'')));row.appendChild(lx);
+(d.waiters||[]).forEach(function(w){var row=el('div','lec');var lx=el('div','lectx');lx.appendChild(el('b','',w.order+'番目　'+w.name));lx.appendChild(el('span','','No. '+w.no+'　'+w.time+(w.cut?'　受付の区切りで打ち切り':'')+(w.mark?'　'+w.mark:'')));row.appendChild(lx);
 if(r.me.isAdmin){var pb=el('button','act quiet','予約に切り替える');pb.onclick=function(){if(pb.dataset.sure){plan({op:'promote',day:d.id,target:w.no})}else{pb.dataset.sure='1';pb.textContent='本当に切り替える';setTimeout(function(){delete pb.dataset.sure;pb.textContent='予約に切り替える'},4000)}};row.appendChild(pb)}
 ww.appendChild(row)});
 if(r.me.isAdmin&&d.kids.length){var dr=el('div','two');var ds=el('select');ds.setAttribute('aria-label','順番待ちに戻す人');d.kids.forEach(function(p){var o=el('option','',p.name+'（'+p.no+'）'+p.time);o.value=p.no;ds.appendChild(o)});var db2=el('button','act warn','この人を順番待ちに戻す');db2.onclick=function(){if(db2.dataset.sure){plan({op:'demote',day:d.id,target:ds.value})}else{db2.dataset.sure='1';db2.textContent='本当に戻す（本人に知らせます）';setTimeout(function(){delete db2.dataset.sure;db2.textContent='この人を順番待ちに戻す'},4000)}};dr.appendChild(ds);dr.appendChild(db2);ww.appendChild(dr);ww.appendChild(el('small','','2階を開けられなくなったときなどに使います。戻した人には、Discordの「お知らせ」で知らせます。'))}
@@ -156,11 +156,11 @@ if(i===1&&p.hasPhoto&&r.me.isAdmin){var k=el('button','act quiet','写真を消�
 tr.appendChild(td)});if(r.me.isAdmin&&(!p.state||p.state==='在籍')){var ctd=el('td');var cb=el('button','act quiet','招待リンクを出す');cb.onclick=function(){if(cb.dataset.sure){plan({op:'issueCode',target:p.no},null,function(x){invite(p,x)})}else{cb.dataset.sure='1';cb.textContent='本当に出す';setTimeout(function(){delete cb.dataset.sure;cb.textContent='招待リンクを出す'},4000)}};ctd.appendChild(cb);tr.appendChild(ctd)}pt.appendChild(tr)});
 pc.appendChild(pt);
 if(r.me.isAdmin){var ex=el('button','btn quiet','本名つきの出席の記録を保存する（CSV）');ex.onclick=function(){var b=new URLSearchParams();b.set('op','attendance');b.set('device',me.device);b.set('key',me.key);if(me.token)b.set('token',me.token);fetch(API,{method:'POST',body:b}).then(function(x){return x.json()}).then(function(q){if(!q||!q.attendance){msg((q&&q.message)||'出せませんでした。','ng');return}
-var rows=[['活動日','管理番号','本名','ニックネーム','区分','到着','退出','記録した人']].concat(q.attendance);var csv='﻿'+rows.map(function(a){return a.map(function(v){return '"'+String(v==null?'':v).replace(/"/g,'""')+'"'}).join(',')}).join('\r\n');
+var rows=[['開館日','管理番号','本名','ニックネーム','区分','到着','退出','記録した人']].concat(q.attendance);var csv='﻿'+rows.map(function(a){return a.map(function(v){return '"'+String(v==null?'':v).replace(/"/g,'""')+'"'}).join(',')}).join('\r\n');
 var u=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));var a=el('a');a.href=u;a.download='shusseki_'+r.today+'.csv';document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},3000);msg('本名つきの出席の記録を保存しました（'+q.attendance.length+'件）。','ok')}).catch(function(){msg('通信に失敗しました。','ng')})};pc.appendChild(ex)}
-pc.appendChild(el('small','foot','本人の確認と、本名の登録は、マイページの「ネームプレート・登録」で本人が行います。'+(r.me.isAdmin?'本名は、運営にだけ出ています。':'')+(r.me.photoOn?'顔写真は、本人がマイページで登録するか、運営が活動日に受付で撮ります。見られるのは運営だけです。退会・修了した人の顔写真は「写真を消す」で消します。消した写真は元に戻せません。':'')));Q.appendChild(pc);
+pc.appendChild(el('small','foot','本人の確認と、本名の登録は、マイページの「ネームプレート・登録」で本人が行います。'+(r.me.isAdmin?'本名は、運営にだけ出ています。':'')+(r.me.photoOn?'顔写真は、本人がマイページで登録するか、運営が開館日に受付で撮ります。見られるのは運営だけです。退会・修了した人の顔写真は「写真を消す」で消します。消した写真は元に戻せません。':'')));Q.appendChild(pc);
 if(r.me.isAdmin){var mc=el('div','card');mc.appendChild(el('h2','','名簿に人を足す（テストの参加者）'));var ml=el('label','','ニックネーム（12文字まで）');ml.setAttribute('for','mName');mc.appendChild(ml);var mn=el('input');mn.id='mName';mn.maxLength=12;mc.appendChild(mn);var ml2=el('label','','役割');ml2.setAttribute('for','mGroup');mc.appendChild(ml2);var mg=el('select');mg.id='mGroup';['メンバー','メンター'].forEach(function(v){var o=el('option','',v);o.value=v;mg.appendChild(o)});mc.appendChild(mg);var mb=el('button','btn','この人を名簿に足す');mb.onclick=function(){plan({op:'addMember',name:$('mName').value,group:$('mGroup').value},['mName'])};mc.appendChild(mb);mc.appendChild(el('small','','足したあと、上の一覧で「招待リンクを出す」を押し、出たリンクを本人に送ってください（Discordを使っている人は、表の「メンバー」の discord_id にDiscordのIDを入れると、招待なしで入れます）。ここで足した人（番号が51以上）は、毎週のリセットで消えます。運営として足すことは、ここからはできません（表の「メンバー」を直します）。'));Q.appendChild(mc)}}
-// 講座・活動日：これからの講座を見る、講座を足す、活動日を足す（活動日は運営だけ）
+// 講座・開館日：これからの講座を見る、講座を足す、開館日を足す（開館日は運営だけ）
 var PL=$('plan');var keep={};Array.prototype.forEach.call(PL.querySelectorAll('input,select,textarea'),function(x){if(x.id)keep[x.id]=x.value});PL.textContent='';
 function fld(parent,label,node){var l=el('label','',label);l.setAttribute('for',node.id);parent.appendChild(l);parent.appendChild(node);return node}
 function inp(id,type,val){var x=el(type==='textarea'?'textarea':'input');x.id=id;if(type!=='textarea')x.type=type;x.value=keep[id]!==undefined?keep[id]:(val||'');return x}
@@ -168,12 +168,17 @@ var lc=el('div','card');lc.appendChild(el('h2','','これからの講座'));var 
 (r.lectureList||[]).forEach(function(d){if(!d.lectures.length)return;any=true;lc.appendChild(el('h3','',d.label+(d.title?'　'+d.title:'')));
 d.lectures.forEach(function(l){var row=el('div','lec');var lx=el('div','lectx');lx.appendChild(el('b','',l.title));lx.appendChild(el('span','',l.start+'〜'+l.end+(l.by?'　担当：'+l.by:'')));lx.appendChild(el('span','n','参加の予約 '+l.count+'人'+(l.names.length?'（'+l.names.join('、')+'）':'')));if(l.survey)lx.appendChild(el('span','n','アンケート：'+(l.signed?'記名':'無記名')));var lt=YumeCover.node(l.cover,l.id,'thumb');if(lt)row.appendChild(lt);row.appendChild(lx);
 if(l.canStop){var k=el('button','act warn','中止する');k.onclick=function(){if(k.dataset.sure){plan({op:'stopLecture',target:l.id})}else{k.dataset.sure='1';k.textContent='本当に中止する';setTimeout(function(){delete k.dataset.sure;k.textContent='中止する'},4000)}};row.appendChild(k)}
-if(l.canStop){var eb=el('button','act quiet','直す');eb.onclick=function(){CV.l=undefined;CV.ln=l.cover||'';CV.lnid=l.id;drawL();$('lEdit').value=l.id;$('lDay').value=d.id;$('lDay').disabled=true;$('lTitle').value=l.title;$('lStart').value=l.start;$('lEnd').value=l.end;$('lBy').value=l.by;$('lDetail').value=l.detail||'';$('lSurvey').value=l.survey||'';$('lSigned').value=l.signed?'記名':'無記名';$('lGo').textContent='この内容で講座を直す';$('lHead').textContent='講座を直す（'+l.title+'）';$('lCancel').className='btn quiet';$('lHead').scrollIntoView({behavior:'smooth',block:'start'})};row.appendChild(eb)}
-lc.appendChild(row)})});
+if(l.canStop){var eb=el('button','act quiet','直す');eb.onclick=function(){CV.l=undefined;CV.le=null;CV.ln=l.cover||'';CV.lnid=l.id;drawL();$('lEdit').value=l.id;$('lDay').value=d.id;$('lDay').disabled=true;$('lTitle').value=l.title;$('lStart').value=l.start;$('lEnd').value=l.end;$('lBy').value=l.by;$('lDetail').value=l.detail||'';$('lSurvey').value=l.survey||'';$('lSigned').value=l.signed?'記名':'無記名';$('lGo').textContent='この内容で講座を直す';$('lHead').textContent='講座を直す（'+l.title+'）';$('lCancel').className='btn quiet';$('lHead').scrollIntoView({behavior:'smooth',block:'start'})};row.appendChild(eb)}
+lc.appendChild(row);
+// 講座の当日だけ：予約なしで講座に出た人（飛び入り）を、参加者として足せる。アンケートの案内も、その人に出るようになる
+if(d.id===r.today){var aw=el('div','lecadd');var al=el('label','','飛び入りで出た人を、参加者に足す');var as=el('select');as.id='la-'+l.id;al.setAttribute('for',as.id);
+as.appendChild(el('option','','（人を選ぶ）'));as.firstChild.value='';(r.people||[]).filter(function(p){return p.state==='在籍'&&l.names.indexOf(p.name)<0}).forEach(function(p){var o=el('option','',p.name+'（'+p.no+'）');o.value=p.no;as.appendChild(o)});
+var ab=el('button','act quiet','参加者に足す');ab.onclick=function(){if(!as.value){msg('足す人を選んでください。','ng');return}plan({op:'addLectureMember',target:l.id,no:as.value})};
+aw.appendChild(al);var ar=el('div','lecaddrow');ar.appendChild(as);ar.appendChild(ab);aw.appendChild(ar);lc.appendChild(aw)}})});
 if(!any)lc.appendChild(el('p','','まだ講座はありません。'));PL.appendChild(lc);
 var fc=el('div','card');var lh=el('h2','','講座を足す');lh.id='lHead';fc.appendChild(lh);var le=inp('lEdit','hidden');fc.appendChild(le);
 var sd=el('select');sd.id='lDay';(r.lectureList||[]).forEach(function(d){var o=el('option','',d.label+(d.title?'　'+d.title:'')+'（'+d.open+'〜'+d.close+'）');o.value=d.id;sd.appendChild(o)});if(keep.lDay)sd.value=keep.lDay;
-fld(fc,'どの活動日に',sd);fld(fc,'講座名（40文字まで）',inp('lTitle','text'));
+fld(fc,'どの開館日に',sd);fld(fc,'講座名（40文字まで）',inp('lTitle','text'));
 var tw=el('div','two');var t1=el('div');fld(t1,'始まり',inp('lStart','time','16:00'));var t2=el('div');fld(t2,'終わり',inp('lEnd','time','17:00'));tw.appendChild(t1);tw.appendChild(t2);fc.appendChild(tw);
 fld(fc,'担当する人',inp('lBy','text',r.me.name));fld(fc,'詳細（なくてもよい。500文字まで）',inp('lDetail','textarea'));
 var lcw=el('div');fc.appendChild(lcw);function drawL(){lcw.textContent='';YumeCover.field(lcw,CV,'l',CV.ln,CV.lnid)}drawL();
@@ -183,26 +188,25 @@ fc.appendChild(el('small','','「記名」にすると、回答に管理番号�
 var lb=el('button','btn','この内容で講座を足す');lb.id='lGo';lb.onclick=function(){var o={title:$('lTitle').value,start:$('lStart').value,end:$('lEnd').value,by:$('lBy').value,detail:$('lDetail').value,survey:$('lSurvey').value,signed:$('lSigned').value};if(CV.l!==undefined)o.cover=CV.l;if($('lEdit').value){o.op='editLecture';o.target=$('lEdit').value}else{o.op='addLecture';o.day=$('lDay').value}plan(o,['lTitle','lDetail','lEdit','lSurvey','cv:l'])};fc.appendChild(lb);
 var lcn=el('button','btn quiet hide','直すのをやめる');lcn.id='lCancel';lcn.onclick=function(){['lTitle','lDetail','lEdit','lSurvey'].forEach(function(i){$(i).value=''});cvReset('l');load()};fc.appendChild(lcn);
 if(le.value){var cur=null;(r.lectureList||[]).forEach(function(d){d.lectures.forEach(function(l){if(l.id===le.value)cur=l})});if(cur){sd.disabled=true;lb.textContent='この内容で講座を直す';lh.textContent='講座を直す（'+cur.title+'）';lcn.className='btn quiet'}else{le.value=''}}
-fc.appendChild(el('small','','講座の時刻は、その日の開いている時間の中にしてください。参加の予約は、その日に行く予約をした人ができます。'));PL.appendChild(fc);
-if(r.me.isAdmin){var dl=el('div','card');dl.appendChild(el('h2','','これからの活動日'));
-(r.lectureList||[]).forEach(function(d){var row=el('div','lec');var lx=el('div','lectx');lx.appendChild(el('b','',d.label+(d.title?'　'+d.title:'')));lx.appendChild(el('span','','開いている時間 '+d.open+'〜'+d.close+'　そろう時間 '+d.cs+'〜'+d.ce));lx.appendChild(el('span','n','予約 '+d.booked+'人　講座 '+d.lectures.length+'つ　到着前の知らせ '+rmText(d.remind)));var dt=YumeCover.node(d.cover,d.id,'thumb');if(dt)row.appendChild(dt);row.appendChild(lx);
-var bx=el('div','rowbtn');var e2=el('button','act quiet','直す');e2.onclick=function(){CV.d=undefined;CV.dn=d.cover||'';CV.dnid=d.id;drawD();RM=rmRead(d.remind);drawR();$('dEdit').value=d.id;$('dDate').value=d.id;$('dDate').disabled=true;$('dTitle').value=d.title;$('dOpen').value=d.open;$('dClose').value=d.close;$('dCs').value=d.cs;$('dCe').value=d.ce;$('dDetail').value=d.detail||'';$('dGo').textContent='この内容で活動日を直す';$('dHead').textContent='活動日を直す（'+d.label+'）';$('dCancel').className='btn quiet';$('dHead').scrollIntoView({behavior:'smooth',block:'start'})};bx.appendChild(e2);
+fc.appendChild(el('small','','講座の時刻は、その日の開館時間の中にしてください。その日の予約がない人が「参加する」を押すと、講座の時間で、その日の予約も一緒に入ります。'));PL.appendChild(fc);
+if(r.me.isAdmin){var dl=el('div','card');dl.appendChild(el('h2','','これからの開館日'));
+(r.lectureList||[]).forEach(function(d){var row=el('div','lec');var lx=el('div','lectx');lx.appendChild(el('b','',d.label+(d.title?'　'+d.title:'')));lx.appendChild(el('span','','開館時間 '+d.open+'〜'+d.close));lx.appendChild(el('span','n','予約 '+d.booked+'人　講座 '+d.lectures.length+'つ　到着前の知らせ '+rmText(d.remind)));var dt=YumeCover.node(d.cover,d.id,'thumb');if(dt)row.appendChild(dt);row.appendChild(lx);
+var bx=el('div','rowbtn');var e2=el('button','act quiet','直す');e2.onclick=function(){CV.d=undefined;CV.de=null;CV.dn=d.cover||'';CV.dnid=d.id;drawD();RM=rmRead(d.remind);drawR();$('dEdit').value=d.id;$('dDate').value=d.id;$('dDate').disabled=true;$('dTitle').value=d.title;$('dOpen').value=d.open;$('dClose').value=d.close;$('dDetail').value=d.detail||'';$('dGo').textContent='この内容で開館日を直す';$('dHead').textContent='開館日を直す（'+d.label+'）';$('dCancel').className='btn quiet';$('dHead').scrollIntoView({behavior:'smooth',block:'start'})};bx.appendChild(e2);
 var k2=el('button','act warn','中止する');k2.onclick=function(){if(k2.dataset.sure){plan({op:'stopDay',target:d.id})}else{k2.dataset.sure='1';k2.textContent='本当に中止する（予約 '+d.booked+'人）';setTimeout(function(){delete k2.dataset.sure;k2.textContent='中止する'},4000)}};bx.appendChild(k2);row.appendChild(bx);dl.appendChild(row)});
 PL.appendChild(dl);
-var dc=el('div','card');var dh=el('h2','','活動日を足す');dh.id='dHead';dc.appendChild(dh);var de=inp('dEdit','hidden');dc.appendChild(de);
+var dc=el('div','card');var dh=el('h2','','開館日を足す');dh.id='dHead';dc.appendChild(dh);var de=inp('dEdit','hidden');dc.appendChild(de);
 fld(dc,'日付',inp('dDate','date'));fld(dc,'名前（講習、講座の日 など。40文字まで）',inp('dTitle','text','講習'));
-var w1=el('div','two');var a1=el('div');fld(a1,'開く',inp('dOpen','time','12:00'));var a2=el('div');fld(a2,'閉める',inp('dClose','time','18:00'));w1.appendChild(a1);w1.appendChild(a2);dc.appendChild(w1);
-var w2=el('div','two');var b1=el('div');fld(b1,'みんながそろう時間（から）',inp('dCs','time','13:00'));var b2=el('div');fld(b2,'（まで）',inp('dCe','time','16:00'));w2.appendChild(b1);w2.appendChild(b2);dc.appendChild(w2);
+var w1=el('div','two');var a1=el('div');fld(a1,'開館時間（から）',inp('dOpen','time','12:00'));var a2=el('div');fld(a2,'（まで）',inp('dClose','time','18:00'));w1.appendChild(a1);w1.appendChild(a2);dc.appendChild(w1);
 fld(dc,'詳細（なくてもよい）',inp('dDetail','textarea'));
 var dcw=el('div');dc.appendChild(dcw);function drawD(){dcw.textContent='';YumeCover.field(dcw,CV,'d',CV.dn,CV.dnid)}drawD();
 // 到着予定の前の知らせ：予約した人に、何分前に知らせるかを選ぶ
 var rw=el('div');dc.appendChild(rw);function drawR(){rw.textContent='';rw.appendChild(el('div','cvlab','到着予定の前の知らせ（Discord）'));var rr=el('div','rmrow');rw.appendChild(rr);
 RMS.forEach(function(x){var l=el('label','rm');var c=el('input');c.type='checkbox';c.checked=RM.indexOf(x[0])>=0;c.onchange=function(){RM=RM.filter(function(v){return v!==x[0]});if(c.checked)RM.push(x[0])};l.appendChild(c);l.appendChild(document.createTextNode(x[1]));rr.appendChild(l)});
 rw.appendChild(el('small','cvnote','予約した人に、到着予定の時刻の前に、Discordで知らせます。はじめは「1時間前」と「5分前」です。全部外すと、知らせません。'))}drawR();
-var db=el('button','btn','この内容で活動日を足す');db.id='dGo';db.onclick=function(){var o={title:$('dTitle').value,open:$('dOpen').value,close:$('dClose').value,coreStart:$('dCs').value,coreEnd:$('dCe').value,detail:$('dDetail').value};if(CV.d!==undefined)o.cover=CV.d;o.remind=RM.length?RM.slice().sort(function(a,b){return b-a}).join(','):'0';if($('dEdit').value){o.op='editDay';o.target=$('dEdit').value}else{o.op='addDay';o.date=$('dDate').value}plan(o,['dDate','dDetail','dEdit','cv:d'])};dc.appendChild(db);
+var db=el('button','btn','この内容で開館日を足す');db.id='dGo';db.onclick=function(){var o={title:$('dTitle').value,open:$('dOpen').value,close:$('dClose').value,detail:$('dDetail').value};if(CV.d!==undefined)o.cover=CV.d;o.remind=RM.length?RM.slice().sort(function(a,b){return b-a}).join(','):'0';if($('dEdit').value){o.op='editDay';o.target=$('dEdit').value}else{o.op='addDay';o.date=$('dDate').value}plan(o,['dDate','dDetail','dEdit','cv:d'])};dc.appendChild(db);
 var dcn=el('button','btn quiet hide','直すのをやめる');dcn.id='dCancel';dcn.onclick=function(){['dDate','dDetail','dEdit'].forEach(function(i){$(i).value=''});cvReset('d');RM=[60,5];load()};dc.appendChild(dcn);
-if(de.value){$('dDate').disabled=true;db.textContent='この内容で活動日を直す';dh.textContent='活動日を直す（'+de.value+'）';dcn.className='btn quiet'}
-dc.appendChild(el('small','','締切は、足すときに自動で3日前になります（直しても変わりません）。日付は直せません。活動日を足せるのは、名簿の役割が「運営」の人だけです。'));PL.appendChild(dc)}
+if(de.value){$('dDate').disabled=true;db.textContent='この内容で開館日を直す';dh.textContent='開館日を直す（'+de.value+'）';dcn.className='btn quiet'}
+dc.appendChild(el('small','','開館時間の中なら、いつ来ていつ帰ってもよい、という扱いです。予約は当日までできます。順番待ちの受付だけ、3日前で区切ります。日付は直せません。開館日を足せるのは、名簿の役割が「運営」の人だけです。'));PL.appendChild(dc)}
 // お知らせ：運営とメンターが出せる。メンターが直せる・取り下げられるのは、自分が出したものだけ
 var N=$('notice');var nkeep={};Array.prototype.forEach.call(N.querySelectorAll('input,textarea'),function(x){if(x.id)nkeep[x.id]=x.type==='checkbox'?x.checked:x.value});N.textContent='';
 var nc=el('div','card');var nh=el('h2','','お知らせを出す');nh.id='nHead';nc.appendChild(nh);var ne=el('input');ne.type='hidden';ne.id='nEdit';ne.value=nkeep.nEdit||'';nc.appendChild(ne);
@@ -234,7 +238,7 @@ c.appendChild(t);c.appendChild(el('small','','新しい端末の登録は、上�
 // 検証用の環境だけの道具：操作の記録を見る、環境をはじめの状態に戻す
 var tc=el('div','card');tc.appendChild(el('h2','','テストの道具'));
 var lg=el('a','','操作の記録（操作ログ）を開く');lg.href=r.sheetUrl+'#gid=927863012';lg.target='_blank';lg.rel='noopener';var lp=el('p');lp.appendChild(lg);tc.appendChild(lp);
-tc.appendChild(el('p','','環境をリセットすると、いまのデータを控えのスプレッドシートに残したうえで、予約・入退室・顔写真・テストの参加者・この端末以外の受付の端末を消します。活動日は「今日（テスト用）と、これから1年ぶん（毎月の第2土曜と第3日曜）」で作り直し、架空のメンバーの予約と、講座を入れ直します。操作の記録は消えません。'));var vl=el('a','','これまでの控え（版の一覧）を開く');vl.href=r.sheetUrl+'#gid=3103';vl.target='_blank';vl.rel='noopener';var vp=el('p');vp.appendChild(vl);tc.appendChild(vp);tc.appendChild(el('p','','毎週月曜の朝4時にも、自動でリセットされます。'));
+tc.appendChild(el('p','','環境をリセットすると、いまのデータを控えのスプレッドシートに残したうえで、予約・入退室・顔写真・テストの参加者・この端末以外の受付の端末を消します。開館日は「今日（テスト用）と、これから1年ぶん（毎月の第2土曜と第3日曜）」で作り直し、架空のメンバーの予約と、講座を入れ直します。操作の記録は消えません。'));var vl=el('a','','これまでの控え（版の一覧）を開く');vl.href=r.sheetUrl+'#gid=3103';vl.target='_blank';vl.rel='noopener';var vp=el('p');vp.appendChild(vl);tc.appendChild(vp);tc.appendChild(el('p','','毎週月曜の朝4時にも、自動でリセットされます。'));
 var rb=el('button','act warn','環境をリセットする');rb.onclick=function(){if(rb.dataset.sure){delete rb.dataset.sure;rb.textContent='環境をリセットする';resetAll()}else{rb.dataset.sure='1';rb.textContent='本当にリセットする（もう一度押す）';setTimeout(function(){delete rb.dataset.sure;rb.textContent='環境をリセットする'},4000)}};
 tc.appendChild(rb);var rs=el('small','','終わるまで30秒ほどかかります。');rs.style.display='block';rs.style.marginTop='8px';tc.appendChild(rs);V.appendChild(tc)}
 }

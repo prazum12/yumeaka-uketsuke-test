@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700;900&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="ui.css?v=24">
+<link rel="stylesheet" href="ui.css?v=29">
 <style>
 body{padding-bottom:24px}
 .card ol,.card ul{margin:10px 0 0;padding-left:1.4em;font-size:15px;line-height:1.75}
@@ -40,7 +40,7 @@ body{padding-bottom:24px}
 </div></header>
 <main>
 <nav class="jump" aria-label="このページの中の移動">
-  <a href="#hajime">はじめに</a><a href="#yoyaku">予約する</a><a href="#toujitsu">活動日の当日</a><a href="#uketsuke">受付をする人へ</a><a href="#komatta">困ったとき</a>
+  <a href="#hajime">はじめに</a><a href="#yoyaku">予約する</a><a href="#toujitsu">開館日の当日</a><a href="#uketsuke">受付をする人へ</a><a href="#komatta">困ったとき</a>
 </nav>
 
 <div class="card" id="hajime">
@@ -57,25 +57,35 @@ body{padding-bottom:24px}
 
 <div class="card" id="yoyaku">
   <h2><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6h14a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1zM4 10h16M8 4v4M16 4v4M9 15l2 2 4-4"/></svg>予約する</h2>
+  <p class="txt">開館日には「開館時間」があります。開館時間の中なら、いつ来て、いつ帰ってもかまいません。場所がせまいので、来る日は予約してください。</p>
   <div class="with"><ol>
     <li>マイページの「予約・講座」を開きます。</li>
-    <li>行く日の予約票で、来る時刻と帰る時刻を選びます（30分ごと）。</li>
-    <li>「この時刻で予約する」を押します。</li>
+    <li>行く日の予約票で「予約する」を押します。</li>
+    <li>開館時間のまるごとで、予約が入ります。</li>
   </ol>
-  <figure class="shot"><img src="img/yoyaku.jpg" alt="予約票。日付の右に、到着予定と退出予定の時刻を選ぶ欄と、「この時刻で予約する」のボタンがある。" loading="lazy" width="600"><figcaption>予約票。時刻は、左右のボタンで30分ずつ動かします</figcaption></figure></div>
-  <h3>時刻を変える・取り消す</h3>
-  <p class="txt">同じ予約票で時刻を選び直して「この時刻に変える」を押します。行けなくなったときは「行けなくなったので取り消す」を押します。締切を過ぎても、活動日が終わるまでは、予約も取り消しもできます。</p>
+  <figure class="shot"><img src="img/yoyaku.jpg?v=5" alt="予約票。いちばん上に開館日の画像が横長に出る。その下に、開館時間と席の空きぐあい、「予約する」のボタンがある。" loading="lazy" width="600"><figcaption>予約票。「予約する」を押すと、予約が入ります</figcaption></figure></div>
+  <h3>時刻を変える・取り消す・運営に連絡する</h3>
+  <p class="txt">予約した日の予約票で「変更・取消」を押すと、下の3つができます。</p>
+  <div class="with"><ul>
+    <li><b>時刻を変える</b>：遅れて来るときは到着予定を、早く帰るときは退出予定を直して、「この時刻に変える」を押します。</li>
+    <li><b>運営に連絡する</b>：短い文を書いて「運営に送る」を押すと、運営に届きます。</li>
+    <li><b>取り消す</b>：「行けなくなったので取り消す」を押し、確かめの画面で「予約を取り消す」を押します。</li>
+  </ul>
+  <figure class="shot"><img src="img/henkou.jpg?v=1" alt="予約票の「変更・取消」を開いたところ。到着予定と退出予定を直す欄、運営に連絡する欄、取り消すボタンがある。" loading="lazy" width="600"><figcaption>「変更・取消」を押すと、この欄が開きます</figcaption></figure></div>
+  <p class="txt">予約と取り消しは、開館日の当日までできます。</p>
   <h3>満席のとき</h3>
   <p class="txt">席がいっぱいの時間は、順番待ちで受け付けます。席が取れたら、お知らせします。</p>
+  <h3>予約なしで来たとき（飛び入り）</h3>
+  <p class="txt">予約がなくても受付はできますが、席がいっぱいだと入れないことがあります。予約が1人もいない日は、開かないこともあります。できるだけ予約してください。</p>
   <h3>講座</h3>
-  <p class="txt">その日に行く予約をすると、予約票の下の「この日の講座」で「参加する」を押せます。</p>
-  <figure class="shot"><img src="img/kouza.jpg" alt="予約票の下の「この日の講座」。講座の名前と時間の下に、「参加する」のボタンがある。" loading="lazy" width="600"><figcaption>予約票の下の「この日の講座」</figcaption></figure>
+  <p class="txt">予約票の下の「この日の講座」で「参加する」を押します。その日の予約がない人が押すと、講座の時間で、その日の予約も一緒に入ります。講座のあとにアンケートがあるときは、同じ所に「アンケートに答える」が出ます。</p>
+  <figure class="shot"><img src="img/kouza.jpg?v=5" alt="予約票の下の「この日の講座」。講座ごとに、横長の画像、講座の名前と時間、「参加する」のボタンがある。" loading="lazy" width="600"><figcaption>予約票の下の「この日の講座」</figcaption></figure>
 </div>
 
 <div class="card" id="toujitsu">
-  <h2><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1zM9 7V4h6v3M8 12h4M8 15h3M15 12h2v2h-2z"/></svg>活動日の当日</h2>
+  <h2><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1zM9 7V4h6v3M8 12h4M8 15h3M15 12h2v2h-2z"/></svg>開館日の当日</h2>
   <div class="with"><ul>
-    <li>Discordを使っている人には、到着予定の時刻の前に、Discordで知らせが届きます。ふつうは、1時間前と5分前です（活動日によって、変わることがあります）。</li>
+    <li>Discordを使っている人には、到着予定の時刻の前に、Discordで知らせが届きます。ふつうは、1時間前と5分前です（開館日によって、変わることがあります）。</li>
     <li>来たときと、帰るときに、受付でネームプレートのQRコードを読み取ってもらいます。</li>
     <li>紙のネームプレートを忘れたときは、マイページの「ネームプレート・登録」に出る画像を見せても、受付できます。</li>
     <li>どちらもないときは、運営に伝えてください。予備のネームプレートを渡します。</li>
@@ -97,7 +107,15 @@ body{padding-bottom:24px}
     <li>ネームプレートのQRコードを、カメラの枠に入れます。来たときは「到着」、帰るときは「退出」と出ます。</li>
     <li>帰るときにネームプレートがない人は、下の一覧で名前を押すと、退出を記録できます。</li>
     <li>ネームプレートを忘れた人には、運営が予備のネームプレートを渡します。運営画面で結びつけたあと、予備のネームプレートを読み取ります。</li>
+    <li>予約のない人（飛び入り）も、読み取れば受け付けられます。画面に「飛び入り」と出て、記録にも残ります。部屋にいるメンバーが席の数をこえると、注意が出ます。</li>
     <li>カメラが映らないときは、数秒待ちます。映らないままのときは、ブラウザの設定でカメラを許可してください。</li>
+  </ul>
+  <h3>運営画面でできること</h3>
+  <ul>
+    <li><b>お知らせ</b>：「お知らせ」から出すと、マイページを開いた人に出ます。Discordの「お知らせ」にも流せます。</li>
+    <li><b>講座のアンケート</b>：講座を足すときに、Googleフォームのリンクをつけられます。講座に参加して受付を済ませた人に、案内が届きます。</li>
+    <li><b>講座の飛び入り</b>：予約なしで講座に出た人は、当日に「講座・開館日」で、参加者に足せます。</li>
+    <li><b>予約した人からの連絡</b>：予約票の「変更・取消」から送られた文は、運営のDiscordに届き、表の「連絡」にも残ります。</li>
   </ul>
 </div>
 

@@ -41,7 +41,7 @@ p{margin:8px 0 0}
 .mark{font-size:11.5px;font-weight:500;line-height:1.4;color:var(--ink-2);letter-spacing:.02em}
 .mark small{display:block;font-size:10px}
 .band-title{display:flex;align-items:baseline;justify-content:space-between;gap:12px;font-size:19px;font-weight:700;line-height:1.35}
-.band-title small{font-size:12.5px;font-weight:500;color:var(--ink-2);text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.band-title small{font-size:12.5px;font-weight:500;color:var(--ink-2);text-align:right;white-space:nowrap;flex:none}
 
 /* 下の切り替え：受付と運営を親指で行き来する */
 .dock{position:fixed;left:0;right:0;bottom:0;background:var(--paper);border-top:1px solid var(--line);z-index:6;padding-bottom:env(safe-area-inset-bottom)}
@@ -93,7 +93,7 @@ div.creal{margin-left:0}
 .b-adult{background:var(--adult)}.b-walk{background:#b85f06}.b-late{background:var(--late)}
 .empty{font-size:14px;color:var(--ink-2);padding:2px 4px}
 details{margin-top:14px;font-size:14px}
-summary{font-weight:700;color:var(--ink-2);cursor:pointer}
+summary{font-weight:700;color:var(--ink-2);cursor:pointer;padding:5px 0}
 
 /* ボタンと入力 */
 button{font-family:var(--round);cursor:pointer}
@@ -191,7 +191,7 @@ body.busy .band::after{background:linear-gradient(90deg,transparent 0,var(--bran
 /* 登録の状況：せまい画面では、名前の下に札を並べる */
 @media (max-width:560px){.ptab tr{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:10px 0;border-top:1px solid var(--line)}.ptab td{border-top:0;padding:0}.ptab td:first-child{flex:1 1 100%}}
 
-/* 予約のページのカレンダー：数字だけの月の表。活動日はうすい色の四角、予約した日は濃い色の四角 */
+/* 予約のページのカレンダー：数字だけの月の表。開館日はうすい色の四角、予約した日は濃い色の四角 */
 .cal{padding:14px 12px 12px}
 .calhead{display:flex;align-items:center;justify-content:space-between;margin:0 2px 10px}
 .calhead b{font-size:16px;font-weight:700}
@@ -238,7 +238,7 @@ button.cald{cursor:pointer}
 .ask{border:2px solid var(--brand)}
 .ask p{white-space:pre-wrap;line-height:1.8;margin:0 0 8px}
 
-/* 運営画面：講義・活動日を足す */
+/* 運営画面：講義・開館日を足す */
 #plan h3{font-size:15px;margin:16px 0 2px;padding-top:12px;border-top:1px solid var(--line)}
 #plan h3:first-of-type{border-top:0;padding-top:0}
 #plan .lec{flex-direction:row;flex-wrap:wrap;align-items:center}
@@ -255,21 +255,32 @@ button.cald{cursor:pointer}
 .links{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 18px;margin-top:18px;font-size:12.5px;color:var(--ink-2)}
 .links a{color:inherit}
 
-/* 講座と活動日の画像（横16：たて9）。予約票の上の大きいものと、一覧の小さいもの */
-.cover{aspect-ratio:16/9;border-radius:8px;overflow:hidden;background:var(--bg);display:block}
-.cover img,.cover svg{display:block;width:100%;height:100%;object-fit:cover}
+/* 講座と開館日の画像：横長のバナーの形（横3：たて1）。予約票と講座の札の上に出す大きいものと、運営画面の一覧の小さいもの */
+.cover{aspect-ratio:3/1;border-radius:8px;overflow:hidden;background:var(--bg);display:block}
+.cover img{display:block;width:100%;height:100%;object-fit:cover}
+.cover.pre{display:flex;align-items:center;justify-content:center}
+.cover.pre svg{display:block;height:62%;width:auto;aspect-ratio:1}
 .cover.banner{width:100%;margin:0 0 12px}
-.cover.thumb{width:88px;flex:none}
+.cover.thumb{width:120px;flex:none}
 .cover.empty{display:flex;align-items:center;justify-content:center;border:1px dashed var(--line-2);color:var(--ink-2);font-size:13px}
 /* 運営画面の、画像を選ぶ欄 */
 .cvlab{font-size:13px;font-weight:700;margin:14px 0 5px}
 .cvlab.sub{font-weight:500;color:var(--ink-2);margin-top:12px}
-.cvview{max-width:320px}
+.cvview{max-width:420px}
 .cvview .cover.banner{margin-bottom:8px}
+/* 選んだ画像の、位置と大きさを合わせる所。画像の上では、ページを動かさずに、画像を動かす */
+.cvcan{display:block;width:100%;aspect-ratio:3/1;border-radius:8px;background:var(--bg);cursor:grab;touch-action:none;margin-bottom:8px}
+.cvcan:active{cursor:grabbing}
+.cvtune{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;max-width:420px;margin-bottom:10px}
+.cvtune .cvnote{flex:1 1 100%;margin-top:0}
+label.cvz{display:flex;align-items:center;gap:8px;flex:1 1 180px;margin:0;font-size:13px;font-weight:500;color:var(--ink-2)}
+label.cvz input{flex:1;min-width:0;accent-color:var(--brand)}
 .cvrow{display:flex;gap:8px;flex-wrap:wrap}
 .cvgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;max-width:420px}
-.cvp{padding:0;border:2px solid transparent;border-radius:8px;background:none;overflow:hidden;aspect-ratio:16/9}
-.cvp svg{display:block;width:100%;height:100%}
+.cvp{display:flex;align-items:center;justify-content:center;padding:0;border:2px solid transparent;border-radius:8px;overflow:hidden;aspect-ratio:2/1}
+/* せまい画面では、用意した絵を3列にする（4列だと、押す所が小さくなりすぎるため） */
+@media (max-width:340px){.cvgrid{grid-template-columns:repeat(3,1fr)}}
+.cvp svg{display:block;height:60%;width:auto;aspect-ratio:1}
 .cvp[aria-pressed=true]{border-color:var(--brand)}
 .cvmsg{display:block;font-size:12.5px;color:var(--late-ink);margin-top:6px}
 .cvmsg:empty{display:none}
@@ -278,3 +289,10 @@ button.cald{cursor:pointer}
 .rmrow{display:flex;flex-wrap:wrap;gap:6px 8px}
 label.rm{display:inline-flex;align-items:center;margin:0;padding:8px 12px 8px 10px;border:1px solid var(--line-2);border-radius:999px;font-size:14px;font-weight:500;background:var(--paper);cursor:pointer}
 label.rm input{margin-right:6px}
+
+/* 運営画面：講座の当日に、飛び入りで出た人を参加者に足す欄 */
+.lecadd{padding:0 0 12px}
+.lecadd label{margin:0 0 5px;font-weight:500;color:var(--ink-2)}
+.lecaddrow{display:flex;gap:8px;flex-wrap:wrap}
+.lecaddrow select{flex:1 1 180px;min-width:0;width:auto}
+.lecaddrow .act{flex:0 0 auto}
