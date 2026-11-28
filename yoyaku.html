@@ -123,7 +123,7 @@ if(ok===String(no))return;var b=new URLSearchParams();b.set('op','me');b.set('to
 fetch(API,{method:'POST',body:b}).then(function(x){return x.json()}).then(function(m){if(!m||!m.ok||!m.profile)return;
 if(m.profile.confirmedAt){try{localStorage.setItem(CK,String(no))}catch(e){}return}
 var t=$('todo');t.textContent='';t.appendChild(el('div','lechead','はじめにすること'));
-t.appendChild(el('p','txt','「ネームプレート・登録」のページで、呼び名を確かめて「この内容で確認する」を押してください。1回だけで済みます。'));
+t.appendChild(el('p','txt','「ネームプレート・登録」のページで、ニックネームと本名を登録してください。1回だけで済みます。顔写真も、そこで登録できます（あとでもかまいません）。'));
 var a=el('a','btn','登録の内容を確かめる');a.href='my.html';a.style.textAlign='center';a.style.textDecoration='none';t.appendChild(a);t.className='card'}).catch(function(){})}
 function render(r){
 $('load').className='loading hide';

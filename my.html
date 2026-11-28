@@ -16,7 +16,7 @@
 <script src="log.js?v=6"></script>
 <style>
 body{padding-bottom:24px}
-/* ネームプレートと同じ並び：紺の帯、色の線、大きな呼び名、番号 */
+/* ネームプレートと同じ並び：紺の帯、色の線、大きなニックネーム、番号 */
 .plate{background:var(--paper);border-radius:18px;overflow:hidden;border:1px solid var(--line);margin:14px 0}
 .realbox{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:10px 0 14px;background:#f7f9fb}
 .realbox span{display:block;font-size:12.5px;color:var(--ink-2)}
@@ -63,16 +63,23 @@ return {key:(L&&L.token)||'',hash:'',out:function(){try{localStorage.removeItem(
   </div>
 
   <div class="card">
-    <div class="step"><h2>登録の内容を確かめる</h2><span id="s1"></span></div>
-    <p class="txt">呼び名は、ネームプレートに載る名前です。変えたい場合は、ここで直してください。</p>
-    <label for="name">呼び名（12文字まで）</label>
+    <div class="step"><h2 id="regH">登録の内容を確かめる</h2><span id="s1"></span></div>
+    <p class="txt">ニックネームは、ネームプレートに載る名前です。ふだん、ほかの人に見えるのは、このニックネームだけです。変えたい場合は、ここで直してください。</p>
+    <label for="name">ニックネーム（12文字まで）</label>
     <input id="name" maxlength="12" autocomplete="off">
+    <div id="realWrap" class="hide">
+      <p class="txt" style="margin-top:16px">本名は、運営だけが見ます。ほかの人の画面には出ません。</p>
+      <label for="real">本名（姓と名のあいだは、空けてください）</label>
+      <input id="real" maxlength="40" autocomplete="name">
+      <label for="kana" style="margin-top:10px">ふりがな（ひらがなか、カタカナ）</label>
+      <input id="kana" maxlength="60" autocomplete="off">
+    </div>
     <button id="ok" class="btn">この内容で確認する</button>
   </div>
 
   <div class="card hide" id="photoCard">
     <div class="step"><h2>顔写真を登録する</h2><span id="s2"></span></div>
-    <p class="txt" id="ptxt">運営とメンターだけが見られる写真です。受付で、顔と名前を確かめるために使います。</p>
+    <p class="txt" id="ptxt">運営だけが見られる写真です。受付で、顔と名前を確かめるために使います。いま撮らずに、あとで登録してもかまいません。運営が、活動日に受付で撮ることもできます。</p>
     <div class="cam hide" id="cam">
       <video id="v" playsinline muted></video>
       <img id="shotImg" class="hide" alt="いま撮った写真">
@@ -114,13 +121,17 @@ P=r.profile;$('body').className='';msg(r.message||'',r.cls||'ok');
 var k=P.group==='メンター'?'r-m':P.group==='運営'?'r-s':'';
 $('role').textContent=P.group;$('role').className='role '+k;$('plateIn').className='in '+k;
 $('pname').textContent=P.name;$('pno').textContent='No. '+P.no;
-if(document.activeElement!==$('name'))$('name').value=P.name;
+// 断られたとき（入れ直してもらうとき）は、入れかけのニックネームを消さない
+if(document.activeElement!==$('name')&&r.cls!=='ng')$('name').value=P.name;
 if(r.photo)setFace(r.photo);else if(!P.hasPhoto)setFace('');
 if(P.confirmedAt){try{localStorage.setItem('yumeaka_confirmed_v1',String(P.no))}catch(e){}}
 $('s1').textContent=P.confirmedAt?'確認済み':'まだ';$('s1').className=P.confirmedAt?'done':'todo';
-$('ok').textContent=P.confirmedAt?'呼び名を直して、もう一度確認する':'この内容で確認する';
-// 顔写真は、ここでは登録も表示もしない（撮るのも見るのも、運営だけ）
-$('photoCard').className='card hide';
+// 本名がまだ入っていない人には、本名とふりがなの欄を出す（もう入っている人には出さない。本名そのものは、この画面には出さない）
+$('realWrap').className=P.needReal?'':'hide';$('regH').textContent=P.needReal?'はじめの登録':'登録の内容を確かめる';
+$('ok').textContent=P.needReal?'この内容で登録する':(P.confirmedAt?'ニックネームを直して、もう一度確認する':'この内容で確認する');
+// 顔写真は、設定が「入」のときだけ、本人が登録できる。撮らなくても先に進める。登録した写真は、この画面には出さない（見られるのは、運営だけ）
+$('photoCard').className=P.photoOn?'card':'card hide';$('s2').textContent=P.hasPhoto?'登録済み':'まだ（あとでもよい）';$('s2').className=P.hasPhoto?'done':'todo';
+if($('cam').className.indexOf('hide')>=0)$('shoot').textContent=P.hasPhoto?'顔写真を撮り直す':'顔写真を撮る';
 $('toYoyaku').href='yoyaku.html'+((window.YumeKey&&window.YumeKey.hash)||'');plate()}
 
 // 自分のネームプレートを、紙と同じ並びで描く（91mm×55mm、300dpi相当）
@@ -150,7 +161,11 @@ var p=v.play();if(p&&p.catch)p.catch(function(){});$('hint').textContent='顔を
 .catch(function(e){if(my!==camTry)return;$('hint').textContent=(e.name==='NotAllowedError'?'カメラの使用が許可されていません。ブラウザの設定で許可してから、もう一度押してください':'カメラを開けませんでした（'+e.name+'）。もう一度「顔写真を撮る」を押してください');$('shutterWrap').className='shutter hide';$('shoot').className='btn'})}
 function closeCam(){stopCam();$('cam').className='cam hide';$('confirm').className='two hide';$('shoot').className='btn'}
 
-$('ok').onclick=function(){var n=$('name').value.replace(/\s+/g,' ').trim();if(!n){msg('呼び名を入れてください。','ng');return}call({op:'confirm',name:n},render)};
+$('ok').onclick=function(){var n=$('name').value.replace(/\s+/g,' ').trim();if(!n){msg('ニックネームを入れてください。','ng');return}
+var o={op:'confirm',name:n};
+if(P&&P.needReal){var rl=$('real').value.replace(/[\s\u3000]+/g,' ').trim(),kn=$('kana').value.replace(/[\s\u3000]+/g,' ').trim();
+if(!rl){msg('本名を入れてください。','ng');return}if(!kn){msg('ふりがなを入れてください。','ng');return}o.real=rl;o.kana=kn}
+call(o,function(r){if(r&&r.profile&&!r.profile.needReal){$('real').value='';$('kana').value=''}render(r);window.scrollTo({top:0,behavior:'smooth'})})};
 $('shoot').onclick=function(){msg('');$('shoot').className='btn hide';startCam()};
 $('pcancel').onclick=closeCam;
 $('flip').onclick=function(){facing=facing==='user'?'environment':'user';startCam()};
@@ -160,7 +175,7 @@ shot=c.toDataURL('image/jpeg',0.72);if(shot.length>46000)shot=c.toDataURL('image
 stopCam();$('v').className='hide';$('shotImg').src=shot;$('shotImg').className='';$('shutterWrap').className='shutter hide';$('hint').textContent='この写真でよければ、下の「この写真で登録」を押す';$('confirm').className='two'};
 $('pretry').onclick=function(){$('confirm').className='two hide';startCam()};
 $('psave').onclick=function(){$('psave').disabled=true;call({op:'photo',image:shot},function(r){$('psave').disabled=false;
-if(r.saved){closeCam();render(r);setFace(shot)}else{msg(r.message||'登録できませんでした。','ng')}})};
+if(r.saved){shot='';closeCam();render(r)}else{msg(r.message||'登録できませんでした。','ng')}})};
 window.addEventListener('pagehide',stopCam);
 
 if(!key){window.YumeKey.out()}else call({op:'me'},render);
