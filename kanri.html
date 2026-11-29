@@ -13,7 +13,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700;900&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="ui.css?v=31">
 <script src="yume.js?v=1"></script>
-<script src="log.js?v=9"></script>
+<script src="log.js?v=10"></script>
 <script src="cover.js?v=5"></script>
 <script src="icon.js?v=1"></script>
 <style>
@@ -61,6 +61,9 @@
 .kn-group{font-size:13px;font-weight:700;color:var(--ink-2);margin:14px 2px 6px;display:flex;gap:8px;align-items:center}
 .kn-group .dot{width:8px;height:8px;border-radius:50%}
 .kn-rows{background:var(--paper);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+/* ログインの手助け（運営だけ） */
+.hp-kv{display:grid;grid-template-columns:7.5em 1fr;gap:8px 10px;margin:12px 0 4px;font-size:14px;line-height:1.6}.hp-kv dt{color:var(--ink-2);font-weight:700}.hp-kv dd{margin:0;white-space:pre-line}
+.hp-act .act{display:block;width:100%;min-height:44px;margin-top:10px}
 .kn-row{display:flex;align-items:center;gap:10px;padding:9px 12px;border-top:1px solid var(--line)}
 .kn-row:first-child{border-top:0}
 .kn-row.late{background:var(--late-bg)}
@@ -206,6 +209,39 @@ c.appendChild(el('div','txt','リンクを開けない人には、登録コー�
 var x=el('button','btn quiet','渡し終わったので、閉じる');x.onclick=function(){c.textContent='';c.className='card hide'};c.appendChild(x);
 c.appendChild(el('small','foot','リンクと登録コードは、いまこの画面にだけ出ています。閉じると、もう表示できません（そのときは、もう一度出してください。前のリンクは、使われなければ7日で切れます）。\nDiscordを使っている人は、招待なしで入れます（表の「メンバー」の discord_id に、その人のDiscordのIDを入れます）。'));
 c.scrollIntoView({behavior:'smooth',block:'start'})}
+// ログインの手助け（運営だけ）：ログインできなくなった人の入り方の状況を見て、ログインを終わらせる・パスキーを消す・招待リンクを出し直す。
+// 受け口は、ログインの受け口（27）。運営がログインしているときだけ使える（受付の端末の登録だけで開いたときは使えない）。本名やパスキーの中身は、受け口が返さない
+var HP=null,HB=null;
+function hd(x){var m=/^\d{4}-(\d\d)-(\d\d) (\d\d):(\d\d)/.exec(String(x||''));return m?(+m[1])+'月'+(+m[2])+'日 '+m[3]+':'+m[4]:''}
+function hpPost(o){o.token=me.token||'';return Yume.post(Yume.API.login,o)}
+function helpOpen(p){HP={p:p,d:null,wait:!!me.token,err:''};openSheet('h');helpDraw();if(!me.token)return;
+hpPost({op:'helpLook',target:p.no}).then(function(r){if(!HP||HP.p.no!==p.no)return;HP.wait=false;if(r&&r.ok&&r.help)HP.d=r.help;else HP.err=(r&&r.message)||'状況を読めませんでした。';helpDraw()}).catch(function(){if(!HP||HP.p.no!==p.no)return;HP.wait=false;HP.err='通信に失敗しました。閉じて、もう一度開いてください。';helpDraw()})}
+// 終わらせる・消す。受け口には、相手の番号を sure にもう一度入れて送る（ボタンの2回押しのあとだけ）
+function helpDo(what){if(!HP||!HP.d||HP.wait)return;var p=HP.p;HP.wait=true;helpDraw();
+hpPost({op:'helpEnd',target:p.no,what:what,sure:p.no}).then(function(r){if(!HP||HP.p.no!==p.no)return;HP.wait=false;if(r&&r.help)HP.d=r.help;helpDraw();msg((r&&r.message)||'できませんでした。もう一度試してください。',(r&&r.ok)?(r.cls||'ok'):'ng')}).catch(function(){if(!HP||HP.p.no!==p.no)return;HP.wait=false;helpDraw();msg('通信に失敗しました。終わったかどうかは、閉じて開き直して確かめてください。','ng')})}
+function helpDraw(){var b=HB;if(!b||!HP)return;b.textContent='';var p=HP.p,d=HP.d;
+b.appendChild(el('div','csub',p.name+' さん（No. '+p.no+'）'));
+if(!me.token){b.appendChild(el('div','note warn','この操作は、運営の人がログインしているときだけ使えます。\n下の「ログインの画面」から入ってから、開き直してください。'));return}
+if(HP.err){b.appendChild(el('div','note ng',HP.err));return}
+if(!d){b.appendChild(el('div','loading','確認しています'));return}
+var kv=el('dl','hp-kv');var row=function(k,v){kv.appendChild(el('dt','',k));kv.appendChild(el('dd','',v))};
+row('Discord',d.discord.roster?'名簿にあり（そのアカウントで入れます）':d.discord.linked?'本人が連携済み':'なし');
+if(d.google||(d.providers&&d.providers.google))row('Google',d.google?'連携済み':'なし');
+row('パスキー',d.pk.length?d.pk.length+'つ\n'+d.pk.map(function(x){return '・'+x.dev+'（'+hd(x.at).split(' ')[0]+'に登録、'+(x.used?'最後に使ったのは'+hd(x.used):'まだ使っていない')+'）'}).join('\n'):'なし');
+row('いまのログイン',d.logins.length?d.logins.length+'台（同時に'+d.max+'台まで）\n'+d.logins.map(function(x){return '・'+x.how+'で'+hd(x.at)+'に入った（'+hd(x.exp).split(' ')[0]+'まで）'+(x.here?'：いま使っているこの端末':'')}).join('\n'):'なし（どの端末でも、ログインしていません）');
+row('最後のログイン',d.last?hd(d.last.at)+'（'+d.last.how+'）':'まだ一度もない');
+row('招待リンク',d.invite?'まだ使っていないものが'+d.invite.n+'つ（期限 '+hd(d.invite.exp)+'）':'使える招待リンクはなし');
+b.appendChild(kv);
+var ac=el('div','hp-act');b.appendChild(ac);var others=d.logins.filter(function(x){return !x.here}).length;
+var l1=d.self?'ほかの端末のログインを終わらせる':'ログインを終わらせる';var e1=btn('act warn',l1);e1.disabled=HP.wait||!others;twice(e1,l1,'本当に終わらせる（'+others+'台）',function(){helpDo('login')},6000);ac.appendChild(e1);
+var e2=btn('act warn','パスキーを消す');e2.disabled=HP.wait||!d.pk.length;twice(e2,'パスキーを消す','本当に消す（'+d.pk.length+'つ。戻せません）',function(){helpDo('passkey')},6000);ac.appendChild(e2);
+if(d.state==='在籍'){var e3=btn('act','招待リンクを出す');e3.disabled=HP.wait;twice(e3,'招待リンクを出す','本当に出す',function(){HP=null;closeSheet();plan({op:'issueCode',target:p.no},null,function(x){invite(p,x)})});ac.appendChild(e3)}
+var g=el('details','fold');g.appendChild(el('summary','','どう助けるか（よくある場面）'));
+['機種を変えた・端末をなくした：①「ログインを終わらせる」で、前の端末から入れないようにします。②「パスキーを消す」。③「招待リンクを出す」で出したリンクを、本人だけに送ります。本人がリンクを開くと、新しい端末で入り直せます。',
+'パスキーが使えなくなった（端末の設定から消した など）：「パスキーを消す」のあと、「招待リンクを出す」。',
+'Discordで入れない：Discordが「なし」なら、表の「メンバー」の discord_id に本人のDiscordのIDを入れると、入れるようになります。「名簿にあり」なのに入れないときは、別のDiscordアカウントで入ろうとしていないかを、本人に確かめてください。',
+'その場で入れないとき：予約がなくても、開館日に来れば「飛び入り」として受け付けられます。ネームプレートを出せない人には、予備のネームプレートを、その日だけ結びつけて使います。'].forEach(function(t){g.appendChild(el('p','txt',t))});b.appendChild(g);
+b.appendChild(el('small','foot','「ログインを終わらせる」「パスキーを消す」は、本人から頼まれたときだけ使ってください。ここでの操作は、操作ログに残ります。本名やパスキーの中身は、ここには出ません。'))}
 function copy(text,btn){var done=function(){var o=btn.textContent;btn.textContent='コピーしました';setTimeout(function(){btn.textContent=o},1500)};
 if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(done).catch(function(){msg('コピーできませんでした。文面を長押しして選んでください。','ng')})}else msg('この端末ではコピーのボタンが使えません。文面を長押しして選んでください。','ng')}
 // 丸に、顔写真（運営だけ。P）か、本人が選んだアイコン（ICONS）をはめる
@@ -362,11 +398,13 @@ var bd=el('div','kn-rmain');var top=el('div','ctop');top.appendChild(el('span','
 [[p.confirmed,'確認済み','確認まだ'],[p.hasPhoto,'写真あり','写真まだ'],[p.linked,'Discord結びつき済み',p.discordOk?'Discordまだ':'Discordなし']].forEach(function(x,i){if(i===1&&!r.me.photoOn)return;top.appendChild(el('span','tag '+(x[0]?'live':'yet'),x[0]?x[1]:x[2]))});bd.appendChild(top);
 bd.appendChild(el('div','csub',(r.me.isAdmin?(p.real?p.real:'本名まだ')+'　':'')+'No. '+p.no+'　'+p.group+((p.state&&p.state!=='在籍')?'　名簿の状態：'+p.state:'')));row.appendChild(bd);
 var bx=el('div','rowbtn');
+if(r.me.isAdmin){var hb=btn('act quiet','ログインの手助け');hb.onclick=function(){helpOpen(p)};bx.appendChild(hb)}
 if(r.me.isAdmin&&(!p.state||p.state==='在籍')){var cb=btn('act quiet','招待リンクを出す');twice(cb,'招待リンクを出す','本当に出す',function(){plan({op:'issueCode',target:p.no},null,function(x){invite(p,x)})});bx.appendChild(cb)}
 if(r.me.photoOn&&p.hasPhoto&&r.me.isAdmin){var k=btn('act quiet','写真を消す');k.onclick=function(){if(k.dataset.sure){call({op:'removePhoto',target:p.no})}else{k.dataset.sure='1';k.className='act warn';k.textContent='本当に消す（戻せません）';setTimeout(function(){delete k.dataset.sure;k.className='act quiet';k.textContent='写真を消す'},6000)}};bx.appendChild(k)}
 if(bx.childNodes.length)row.appendChild(bx);lw.appendChild(row)});if(P||ICONS)faces()}
 list();if(foc){var q=$('mq');q.focus();try{q.setSelectionRange(q.value.length,q.value.length)}catch(e){}}
 c.appendChild(el('small','foot','本人の確認と、本名の登録は、マイページの「ネームプレート・登録」で本人が行います。'+(r.me.isAdmin?'本名は、運営にだけ出ています。':'')+(r.me.photoOn?'顔写真は、本人がマイページで登録するか、運営が開館日に受付で撮ります。見られるのは運営だけです。退会・修了した人の顔写真は「写真を消す」で消します。消した写真は元に戻せません。':'')));
+if(r.me.isAdmin){HB=sheet(Q,'h','ログインの手助け');helpDraw()}
 if(r.me.isAdmin){var mc=sheet(Q,'m','名簿に人を足す（テストの参加者）');var ml=el('label','','ニックネーム（12文字まで）');ml.setAttribute('for','mName');mc.appendChild(ml);var mn=el('input');mn.id='mName';mn.maxLength=12;mn.value=mkeep;mc.appendChild(mn);var ml2=el('label','','役割');ml2.setAttribute('for','mGroup');mc.appendChild(ml2);var mg=el('select');mg.id='mGroup';['メンバー','メンター'].forEach(function(v){var o=el('option','',v);o.value=v;mg.appendChild(o)});if(mgk)mg.value=mgk;mc.appendChild(mg);
 mc.appendChild(btn('btn','この人を名簿に足す',function(){plan({op:'addMember',name:$('mName').value,group:$('mGroup').value},['mName'])}));mc.appendChild(btn('btn quiet','やめる',closeSheet));
 mc.appendChild(el('small','','足したあと、一覧で「招待リンクを出す」を押し、出たリンクを本人に送ってください（Discordを使っている人は、表の「メンバー」の discord_id にDiscordのIDを入れると、招待なしで入れます）。ここで足した人（番号が51以上）は、毎週のリセットで消えます。運営として足すことは、ここからはできません（表の「メンバー」を直します）。'))}}
