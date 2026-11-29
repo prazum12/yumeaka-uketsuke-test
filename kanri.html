@@ -13,9 +13,9 @@
 <link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700;900&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="ui.css?v=31">
 <script src="yume.js?v=1"></script>
-<script src="log.js?v=10"></script>
+<script src="log.js?v=11"></script>
 <script src="cover.js?v=5"></script>
-<script src="icon.js?v=1"></script>
+<script src="icon.js?v=2"></script>
 <style>
 /* 運営画面だけの見た目。予約の台帳や、お店の管理画面でよく使われる形にそろえる：
    上にタブ、1日ずつ切りかえる出欠、検索と絞りこみ、入力は「＋」で開く欄、知らせは上に出る帯 */
@@ -104,6 +104,9 @@
 body.kn-lock{overflow:hidden}
 /* 取り消せない操作のボタンは、ふだんは赤い線だけ。1回押して確かめの文字になったら、赤く塗る */
 .kn .act.warn{background:var(--paper);color:var(--late-ink);border-color:var(--late)}
+/* アイコンを確かめる欄：大きく見せる */
+.ava.kn-icbig{width:160px;height:160px;border:1px solid var(--line)}
+.kn .act.kn-wide{display:block;width:100%;margin:14px 0 8px;padding:12px}
 .kn .act.warn[data-sure]{background:var(--late);color:#fff}
 @media (hover:hover){.kn .act.warn:hover:not(:disabled){background:var(--late-bg);border-color:var(--late);color:var(--late-ink)}.kn .act.warn[data-sure]:hover:not(:disabled){background:var(--late-ink);color:#fff}}
 .kn-lec .rowbtn{margin-left:auto}
@@ -247,7 +250,23 @@ if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.write
 // 丸に、顔写真（運営だけ。P）か、本人が選んだアイコン（ICONS）をはめる
 var P=null,ICONS=null;
 function faces(){if(!P&&!ICONS)return;YumeIcon.fill(document,ICONS,P)}
-function loadIcons(){api({op:'icons'}).then(function(r){if(r&&r.icons){ICONS=r.icons;faces()}}).catch(function(){})}
+function loadIcons(){api({op:'icons'}).then(function(r){if(r&&r.icons){ICONS=r.icons;if(R&&R.me.isAdmin&&!OPEN)drawPeople();faces()}}).catch(function(){})}
+// 運営だけ：本人が端末から選んだアイコンを大きく見て、合わないもの（顔がわかる写真、本名・学校名が読める画像など）を外す。
+// 外すと、表の「アイコン」の行は残したまま、アイコンの欄だけを空にする。本人のマイページに、運営が外したことが出る（Discordには知らせない）
+var ICB=null;
+function checkIcon(p){var u=YumeIcon.url(ICONS&&ICONS[p.no]);if(!u)return;
+if(!ICB)ICB=sheet(document.querySelector('main'),'ic','アイコンを確かめる');ICB.textContent='';
+var top=el('div','icrow');var big=el('span','ava icbig has kn-icbig');big.style.backgroundImage='url('+u+')';top.appendChild(big);
+var tx=el('div','ictx');tx.appendChild(el('b','',p.name+' さん（'+p.no+'）'));tx.appendChild(el('small','','本人が端末から選んだ画像です。'));top.appendChild(tx);ICB.appendChild(top);
+ICB.appendChild(el('div','txt','顔がわかる写真や、本名・学校名が読める画像など、使えない画像なら外してください。外すと、ニックネームの頭文字の丸に戻り、ネームプレートの画像からも消えます。'));
+var go=btn('act warn kn-wide','このアイコンを外す');twice(go,'このアイコンを外す','本当に外す（もう一度押す）',function(){dropIcon(p)},6000);ICB.appendChild(go);
+ICB.appendChild(btn('btn quiet','やめる',closeSheet));
+ICB.appendChild(el('small','foot','外したことは、操作の記録（操作ログ）と、表の「アイコン」の「入れた人」に残ります。本人のマイページに「運営が外した」と出ます。Discordには知らせません。本人は、別のアイコンを選び直せます。同じ画像をまた選んだときは、本人と話してください。'));
+openSheet('ic')}
+function dropIcon(p){if(busy)return;wait(true);
+api({op:'removeIcon',target:p.no}).then(function(r){wait(false);if(r.auth===false){msg(r.message,'ng');return}
+if(r.done){OPEN=null;syncSheet();ICONS=null;load(function(){msg(r.message,r.cls)})}else msg(r.message,r.cls||'ng')})
+.catch(function(){wait(false);msg('通信に失敗しました。外れたかどうかは、「最新にする」を押して確かめてください。','ng')})}
 function loadFaces(){api({op:'photos'}).then(function(r){if(r&&r.photos){P=r.photos;faces()}}).catch(function(){})}
 // ---- 入力の欄（シート） ----
 // key：l＝講座、d＝開館日、n＝お知らせ、m＝名簿に足す。閉じると、直しかけの内容は元に戻す（新しく足すときの書きかけは残す）
@@ -400,10 +419,11 @@ bd.appendChild(el('div','csub',(r.me.isAdmin?(p.real?p.real:'本名まだ')+'　
 var bx=el('div','rowbtn');
 if(r.me.isAdmin){var hb=btn('act quiet','ログインの手助け');hb.onclick=function(){helpOpen(p)};bx.appendChild(hb)}
 if(r.me.isAdmin&&(!p.state||p.state==='在籍')){var cb=btn('act quiet','招待リンクを出す');twice(cb,'招待リンクを出す','本当に出す',function(){plan({op:'issueCode',target:p.no},null,function(x){invite(p,x)})});bx.appendChild(cb)}
+if(r.me.isAdmin&&ICONS&&/^data:/.test(ICONS[p.no]||'')&&(!p.state||p.state==='在籍'))bx.appendChild(btn('act quiet','アイコンを確かめる',function(){checkIcon(p)}));
 if(r.me.photoOn&&p.hasPhoto&&r.me.isAdmin){var k=btn('act quiet','写真を消す');k.onclick=function(){if(k.dataset.sure){call({op:'removePhoto',target:p.no})}else{k.dataset.sure='1';k.className='act warn';k.textContent='本当に消す（戻せません）';setTimeout(function(){delete k.dataset.sure;k.className='act quiet';k.textContent='写真を消す'},6000)}};bx.appendChild(k)}
 if(bx.childNodes.length)row.appendChild(bx);lw.appendChild(row)});if(P||ICONS)faces()}
 list();if(foc){var q=$('mq');q.focus();try{q.setSelectionRange(q.value.length,q.value.length)}catch(e){}}
-c.appendChild(el('small','foot','本人の確認と、本名の登録は、マイページの「ネームプレート・登録」で本人が行います。'+(r.me.isAdmin?'本名は、運営にだけ出ています。':'')+(r.me.photoOn?'顔写真は、本人がマイページで登録するか、運営が開館日に受付で撮ります。見られるのは運営だけです。退会・修了した人の顔写真は「写真を消す」で消します。消した写真は元に戻せません。':'')));
+c.appendChild(el('small','foot','本人の確認と、本名の登録は、マイページの「ネームプレート・登録」で本人が行います。'+(r.me.isAdmin?'本名は、運営にだけ出ています。本人が端末から選んだアイコンは「アイコンを確かめる」で大きく見られ、使えない画像なら外せます。':'')+(r.me.photoOn?'顔写真は、本人がマイページで登録するか、運営が開館日に受付で撮ります。見られるのは運営だけです。退会・修了した人の顔写真は「写真を消す」で消します。消した写真は元に戻せません。':'')));
 if(r.me.isAdmin){HB=sheet(Q,'h','ログインの手助け');helpDraw()}
 if(r.me.isAdmin){var mc=sheet(Q,'m','名簿に人を足す（テストの参加者）');var ml=el('label','','ニックネーム（12文字まで）');ml.setAttribute('for','mName');mc.appendChild(ml);var mn=el('input');mn.id='mName';mn.maxLength=12;mn.value=mkeep;mc.appendChild(mn);var ml2=el('label','','役割');ml2.setAttribute('for','mGroup');mc.appendChild(ml2);var mg=el('select');mg.id='mGroup';['メンバー','メンター'].forEach(function(v){var o=el('option','',v);o.value=v;mg.appendChild(o)});if(mgk)mg.value=mgk;mc.appendChild(mg);
 mc.appendChild(btn('btn','この人を名簿に足す',function(){plan({op:'addMember',name:$('mName').value,group:$('mGroup').value},['mName'])}));mc.appendChild(btn('btn quiet','やめる',closeSheet));
