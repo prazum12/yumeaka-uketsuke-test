@@ -12,7 +12,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700;900&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="ui.css?v=29">
+<link rel="stylesheet" href="ui.css?v=30">
+<script src="yume.js?v=1"></script>
 <script src="log.js?v=8"></script>
 <style>
 body{padding-bottom:24px}
@@ -111,11 +112,11 @@ body{padding-bottom:24px}
 </main>
 <script>
 (function(){
-var API='https://yasuulab-n8n.xvps.jp/webhook/yumeaka-yoyaku-login-api-9d27c4';
-var STORE='yumeaka_login_v1';
-var PEND='yumeaka_oauth_v1';
+var API=Yume.API.login;
+var STORE=Yume.KEYS.login;
+var PEND=Yume.KEYS.oauth;
 var LABEL={google:'Google',discord:'Discord'};
-var $=function(i){return document.getElementById(i)};
+var $=Yume.$;
 var qs=new URLSearchParams(location.search);
 var okNext=function(n){return (n==='kanri'||n==='my')?n:''};
 var next=okNext(qs.get('next')||'');
@@ -135,12 +136,13 @@ function fresh(k){var c=PKC[k];return (c&&Date.now()-c.t<240000)?c.o:null}
 function keep(k,o){PKC[k]=o?{o:o,t:Date.now()}:null}
 // 招待リンク（…login.html#c=登録コード）で開いたとき。コードは、アドレスの # のうしろにあるので、サーバーには送られない。読んだら、すぐにアドレスから消す（履歴や、画面を人に見せたときのため）
 var INV='';(function(){var m=/^#c=([0-9A-Za-z-]{8,12})$/.exec(location.hash||'');if(!m)return;var c=m[1].replace(/[^0-9A-Za-z]/g,'').toUpperCase();if(c.length===8)INV=c;try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}})();
-function load(){try{return JSON.parse(localStorage.getItem(STORE)||'null')}catch(e){return null}}
-function save(o){try{localStorage.removeItem('yumeaka_staff_v1');localStorage.setItem(STORE,JSON.stringify(o));return true}catch(e){return false}}
-function clear(){try{localStorage.removeItem(STORE);localStorage.removeItem('yumeaka_staff_v1')}catch(e){}}
+function load(){return Yume.store.get(STORE)}
+// 新しくログインしたら、前の人の役割の覚えは消す
+function save(o){Yume.store.del(Yume.KEYS.staff);return Yume.store.set(STORE,o)}
+function clear(){Yume.store.del(STORE,Yume.KEYS.staff)}
 function msg(t,c){var m=$('msg');m.textContent=t||'';m.className='note '+(c||'ng')+(t?'':' hide')}
-function post(o){var b=new URLSearchParams();for(var k in o)b.set(k,o[k]);return fetch(API,{method:'POST',body:b}).then(function(x){return x.json()})}
-function lock(on){busy=on;document.body.classList[on?'add':'remove']('busy');$('go').disabled=on;$('invGo').disabled=on;$('passkey').disabled=on;$('pkAdd').disabled=on}
+function post(o){return Yume.post(API,o)}
+function lock(on){busy=on;Yume.busy(on);$('go').disabled=on;$('invGo').disabled=on;$('passkey').disabled=on;$('pkAdd').disabled=on}
 function anyOn(){return !!(PV.google||PV.discord||PV.passkey)}
 function anyO(){return !!(PV.google||PV.discord)}
 function when(x){var m=/^\d{4}-(\d\d)-(\d\d) (\d\d):(\d\d)/.exec(String(x||''));return m?(+m[1])+'月'+(+m[2])+'日 '+m[3]+':'+m[4]:''}

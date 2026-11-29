@@ -57,10 +57,9 @@ p{margin:8px 0 0}
 .meta{font-size:13px;color:var(--ink-2);margin-top:4px;line-height:1.6}
 .dayhead{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .floor{display:inline-block;padding:2px 10px;border-radius:999px;background:var(--here-bg);color:var(--here-ink);font-weight:700;font-size:12.5px}
-.txt{font-size:15px;line-height:1.75}
+.txt,.card>p{font-size:15px;line-height:1.75}
 
 /* 面の中の、クラスのない文と補足（運営画面の説明など） */
-.card>p{font-size:15px;line-height:1.75}
 .card>small{display:block;color:var(--ink-2);font-size:12.5px;line-height:1.7;margin-top:10px}
 .card>.btn:first-child{margin-top:0}
 
@@ -125,7 +124,7 @@ label{font-size:13px;font-weight:700;color:var(--ink);display:block;margin:14px 
 .note.ng{background:var(--late-bg);color:var(--late-ink)}
 .note.warn{background:var(--yet-bg);color:var(--yet-ink)}
 small.foot{display:block;color:var(--ink-2);font-size:12.5px;line-height:1.7;margin-top:14px}
-small.foot a{color:inherit}
+small.foot a,.links a{color:inherit}
 table{width:100%;border-collapse:collapse;font-size:14.5px}
 td{padding:9px 4px;border-top:1px solid var(--line);vertical-align:middle}
 .tag{display:inline-block;padding:1px 9px;border-radius:999px;font-size:12px;font-weight:700;line-height:1.7;white-space:nowrap}
@@ -136,7 +135,7 @@ td{padding:9px 4px;border-top:1px solid var(--line);vertical-align:middle}
 .pills{display:flex;gap:2px;margin:4px -16px 12px;padding:0 16px;border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none}
 .pills::-webkit-scrollbar{display:none}
 .pills button{flex:none;font-size:14.5px;font-weight:700;line-height:1.4;padding:11px 10px 9px;border:0;border-bottom:2px solid transparent;background:none;color:var(--ink-2);white-space:nowrap}
-.pills button.on{color:var(--brand);border-bottom-color:var(--brand)}
+.pills button.on,.mytabs a.on{color:var(--brand);border-bottom-color:var(--brand)}
 
 /* はんこ：読み取りの結果を押す */
 .stamp{width:104px;height:104px;border-radius:50%;border:6px solid currentColor;display:flex;align-items:center;justify-content:center;font-family:var(--plate);font-weight:900;font-size:30px;letter-spacing:.06em;transform:rotate(-9deg);flex:none;position:relative}
@@ -204,10 +203,9 @@ body.busy .band::after{background:linear-gradient(90deg,transparent 0,var(--bran
 .cald small{font-size:10px;line-height:1.2;margin-top:4px;font-weight:700;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:clip}
 button.cald{cursor:pointer}
 .cald.open{background:var(--brand-bg);color:var(--ink)}
-.cald.open i{font-weight:700}
+.cald.open i,.cald.booked i{font-weight:700}
 .cald.open small{color:var(--brand)}
 .cald.booked{background:var(--brand);color:#fff}
-.cald.booked i{font-weight:700}
 .cald.today::after{content:"";position:absolute;left:50%;bottom:3px;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:currentColor}
 .callegend{display:flex;gap:14px;flex-wrap:wrap;margin:10px 2px 0;font-size:12px;color:var(--ink-2)}
 .callegend span{display:inline-flex;align-items:center;gap:6px}
@@ -243,17 +241,15 @@ button.cald{cursor:pointer}
 #plan h3:first-of-type{border-top:0;padding-top:0}
 #plan .lec{flex-direction:row;flex-wrap:wrap;align-items:center}
 #plan .lec .lectx{flex:1 1 220px}
-.rowbtn{display:flex;gap:8px;flex-wrap:wrap}
+.rowbtn,.cvrow,.lecaddrow{display:flex;gap:8px;flex-wrap:wrap}
 
 /* マイページの中の移動（予約・講義／ネームプレート・登録） */
 .mytabs{display:flex;gap:2px;margin:0 -16px 14px;padding:0 16px;border-bottom:1px solid var(--line)}
 .mytabs a{flex:1;text-align:center;padding:11px 6px 9px;font-weight:700;font-size:14.5px;line-height:1.4;color:var(--ink-2);text-decoration:none;border-bottom:2px solid transparent;margin-bottom:-1px}
-.mytabs a.on{color:var(--brand);border-bottom-color:var(--brand)}
 .mytabs a:focus-visible{outline-offset:-3px}
 
 /* 下のリンクの列（使い方、プライバシーポリシー、利用規約 など） */
 .links{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 18px;margin-top:18px;font-size:12.5px;color:var(--ink-2)}
-.links a{color:inherit}
 
 /* 講座と開館日の画像：横長のバナーの形（横3：たて1）。予約票と講座の札の上に出す大きいものと、運営画面の一覧の小さいもの */
 .cover{aspect-ratio:3/1;border-radius:8px;overflow:hidden;background:var(--bg);display:block}
@@ -275,7 +271,6 @@ button.cald{cursor:pointer}
 .cvtune .cvnote{flex:1 1 100%;margin-top:0}
 label.cvz{display:flex;align-items:center;gap:8px;flex:1 1 180px;margin:0;font-size:13px;font-weight:500;color:var(--ink-2)}
 label.cvz input{flex:1;min-width:0;accent-color:var(--brand)}
-.cvrow{display:flex;gap:8px;flex-wrap:wrap}
 .cvgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;max-width:420px}
 .cvp{display:flex;align-items:center;justify-content:center;padding:0;border:2px solid transparent;border-radius:8px;overflow:hidden;aspect-ratio:2/1}
 /* せまい画面では、用意した絵を3列にする（4列だと、押す所が小さくなりすぎるため） */
@@ -293,6 +288,5 @@ label.rm input{margin-right:6px}
 /* 運営画面：講座の当日に、飛び入りで出た人を参加者に足す欄 */
 .lecadd{padding:0 0 12px}
 .lecadd label{margin:0 0 5px;font-weight:500;color:var(--ink-2)}
-.lecaddrow{display:flex;gap:8px;flex-wrap:wrap}
 .lecaddrow select{flex:1 1 180px;min-width:0;width:auto}
 .lecaddrow .act{flex:0 0 auto}

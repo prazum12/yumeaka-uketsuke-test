@@ -11,9 +11,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700;900&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="ui.css?v=29">
+<link rel="stylesheet" href="ui.css?v=30">
+<script src="yume.js?v=1"></script>
 <script src="log.js?v=7"></script>
-<script src="cover.js?v=4"></script>
+<script src="cover.js?v=5"></script>
 <style>
 /* 運営画面だけの見た目。予約の台帳や、お店の管理画面でよく使われる形にそろえる：
    上にタブ、1日ずつ切りかえる出欠、検索と絞りこみ、入力は「＋」で開く欄、知らせは上に出る帯 */
@@ -143,17 +144,17 @@ body.kn-lock{overflow:hidden}
 </div></nav>
 <script>
 (function(){
-var API='https://yasuulab-n8n.xvps.jp/webhook/yumeaka-yoyaku-kanri-api-4c81d9',RESET='https://yasuulab-n8n.xvps.jp/webhook/yumeaka-yoyaku-reset-3b9f61';
-var STORE='yumeaka_uketsuke_v1';
-var $=function(i){return document.getElementById(i)};
-var me=null;try{me=JSON.parse(localStorage.getItem(STORE)||'null')}catch(e){}
+var API=Yume.API.kanri,RESET=Yume.API.reset;
+var STORE=Yume.KEYS.device;
+var $=Yume.$;
+var me=Yume.store.get(STORE);
 // ログインしていれば、端末の登録がなくても入れる（ログインの鍵は、この端末の中の保管場所にある）
-var LG=null;try{LG=JSON.parse(localStorage.getItem('yumeaka_login_v1')||'null')}catch(e){}
-if(LG&&LG.token){me=me||{device:'',key:''};me.token=LG.token}
+var LG=Yume.token();
+if(LG){me=me||{device:'',key:''};me.token=LG}
 var busy=false;
 // 画面の状態：いまのタブ、出欠で見ている日、検索と絞りこみ、開いている入力の欄
 var TABS=['days','plan','people','notice','devices'];
-var TAB='days';try{var t0=localStorage.getItem('yumeaka_kanri_tab');if(TABS.indexOf(t0)>=0)TAB=t0}catch(e){}
+var TAB='days',t0=Yume.store.text(Yume.KEYS.kanriTab);if(TABS.indexOf(t0)>=0)TAB=t0;
 var R=null,SEL='',F={q:'',st:'all'},M={q:'',st:'all'},OPEN=null,LAST=0;
 // 講座と開館日の画像：選びかけの内容を、画面を書き直しても残す。l＝講座、d＝開館日。ln・dn は、直すときの、いまの画像
 var CV={ln:'',lnid:'',dn:'',dnid:''};
@@ -163,27 +164,30 @@ var RMS=[[60,'1時間前'],[30,'30分前'],[15,'15分前'],[5,'5分前']],RM=[60
 function rmRead(v){if(v===undefined||v===null||v==='')return [60,5];return String(v).split(',').map(Number).filter(function(n){return RMS.some(function(x){return x[0]===n})})}
 function rmText(v){var a=rmRead(v);return a.length?RMS.filter(function(x){return a.indexOf(x[0])>=0}).map(function(x){return x[1]}).join('・'):'なし'}
 // 端末から選んだ画像は、中身が大きいので、あとからまとめて取りに行く
-CV.fetch=function(){if(CV.asking||!me)return;CV.asking=true;var b=new URLSearchParams();b.set('op','covers');b.set('device',me.device);b.set('key',me.key);if(me.token)b.set('token',me.token);
-fetch(API,{method:'POST',body:b}).then(function(x){return x.json()}).then(function(r){if(r&&r.covers)YumeCover.fill(r.covers)}).catch(function(){})};
-function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e}
+CV.fetch=function(){if(CV.asking||!me)return;CV.asking=true;
+api({op:'covers'}).then(function(r){if(r&&r.covers)YumeCover.fill(r.covers)}).catch(function(){})};
+var el=Yume.el;
+// 受け口を呼ぶ：端末の登録（device・key）か、ログインの鍵（token）をつけて送る
+function auth(o){o.device=me.device;o.key=me.key;if(me.token)o.token=me.token;return o}
+function api(o){return Yume.post(API,auth(o))}
 // 知らせの帯。うまくいった知らせは、少したつと消える（登録コードなど、控えが要るものは消さない）
 function msg(t,c){var m=$('msg');$('msgT').textContent=t||'';m.className='kn-toast note '+(c||'ng')+(t?'':' hide');clearTimeout(msg.tm);if(t&&c==='ok'&&String(t).indexOf('\n\n')<0)msg.tm=setTimeout(function(){m.className='kn-toast note hide'},6000)}
 $('msgX').onclick=function(){msg('')};
-function wait(on){busy=on;document.body.classList[on?'add':'remove']('busy')}
-function call(o,keep){if(busy)return;wait(true);var b=new URLSearchParams();o.device=me.device;o.key=me.key;if(me.token)o.token=me.token;for(var k in o)b.set(k,o[k]);
-fetch(API,{method:'POST',body:b}).then(function(x){return x.json()}).then(function(r){wait(false);$('load').className='loading hide';
+function wait(on){busy=on;Yume.busy(on)}
+function call(o,keep){if(busy)return;wait(true);
+api(o).then(function(r){wait(false);$('load').className='loading hide';
 if(r.auth===false){$('who').textContent='';$('nav').className='kn-tabs hide';$('bar').className='kn-bar hide';TABS.forEach(function(i){$(i).textContent=''});msg(r.message+'\n下の「ログインの画面」から、入り直してください。','ng');$('foot').className='';return}
 if(r.reload){if(r.self){msg('この端末を止めました。','ok');return}var m=r.message,c=r.cls;load(function(){msg(m,c)});return}
 render(r);if(!keep)msg('')}).catch(function(){wait(false);$('load').className='loading hide';msg('通信に失敗しました。もう一度試してください。','ng')})}
-function resetAll(){if(busy)return;wait(true);msg('リセットしています。30秒ほど待ってください。','warn');var b=new URLSearchParams();b.set('op','reset');b.set('sure','reset');b.set('device',me.device);b.set('key',me.key);if(me.token)b.set('token',me.token);
-fetch(RESET,{method:'POST',body:b}).then(function(x){return x.json()}).then(function(r){wait(false);if(r.auth===false){msg(r.message,'ng');return}if(r.reload){load(function(){msg(r.message,r.cls)})}else msg(r.message,r.cls||'ng')}).catch(function(){wait(false);msg('通信に失敗しました。リセットが終わったかどうかは、少し待ってから開き直して確かめてください。','ng')})}
+function resetAll(){if(busy)return;wait(true);msg('リセットしています。30秒ほど待ってください。','warn');
+Yume.post(RESET,auth({op:'reset',sure:'reset'})).then(function(r){wait(false);if(r.auth===false){msg(r.message,'ng');return}if(r.reload){load(function(){msg(r.message,r.cls)})}else msg(r.message,r.cls||'ng')}).catch(function(){wait(false);msg('通信に失敗しました。リセットが終わったかどうかは、少し待ってから開き直して確かめてください。','ng')})}
 // 講座・開館日などの操作：断られたときは、入力の欄を開いたまま、入れた内容を残して知らせる
-function plan(o,clear,show){if(busy)return;wait(true);var b=new URLSearchParams();o.device=me.device;o.key=me.key;if(me.token)o.token=me.token;for(var k in o)b.set(k,o[k]);
-fetch(API,{method:'POST',body:b}).then(function(x){return x.json()}).then(function(r){wait(false);if(r.auth===false){msg(r.message,'ng');return}
+function plan(o,clear,show){if(busy)return;wait(true);
+api(o).then(function(r){wait(false);if(r.auth===false){msg(r.message,'ng');return}
 if(r.done){(clear||[]).forEach(function(i){if(i==='cv:l')cvReset('l');else if(i==='cv:d'){cvReset('d');RM=[60,5]}else if($(i))$(i).value=''});OPEN=null;syncSheet();load(function(){if(show)show(r);else msg(r.message+(r.secret?'\n\n'+r.secret:''),r.cls)})}else{msg(r.message,r.cls||'ng')}})
 .catch(function(){wait(false);msg('通信に失敗しました。もう一度試してください。','ng')})}
-function load(after,quiet){if(busy&&quiet)return;var b=new URLSearchParams();b.set('op','overview');b.set('device',me.device);b.set('key',me.key);if(me.token)b.set('token',me.token);wait(true);
-fetch(API,{method:'POST',body:b}).then(function(x){return x.json()}).then(function(r){wait(false);$('load').className='loading hide';if(r.auth===false){msg(r.message,'ng');return}render(r);if(after)after()}).catch(function(){wait(false);$('load').className='loading hide';if(!quiet)msg('通信に失敗しました。','ng')})}
+function load(after,quiet){if(busy&&quiet)return;wait(true);
+api({op:'overview'}).then(function(r){wait(false);$('load').className='loading hide';if(r.auth===false){msg(r.message,'ng');return}render(r);if(after)after()}).catch(function(){wait(false);$('load').className='loading hide';if(!quiet)msg('通信に失敗しました。','ng')})}
 // 2回押す確かめ：1回目でボタンの文字を変え、少しのあいだに、もう一度押したら実行する
 function twice(btn,label,sure,go,ms){btn.onclick=function(){if(btn.dataset.sure){delete btn.dataset.sure;go()}else{btn.dataset.sure='1';btn.textContent=sure;setTimeout(function(){delete btn.dataset.sure;btn.textContent=label},ms||4000)}}}
 // 招待リンクを出したあとの表示。リンクの中身は、受け口が出した登録コード（ログインの画面のアドレスの # のうしろにつける。# のうしろは、サーバーには送られない）
@@ -205,7 +209,7 @@ function copy(text,btn){var done=function(){var o=btn.textContent;btn.textConten
 if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(done).catch(function(){msg('コピーできませんでした。文面を長押しして選んでください。','ng')})}else msg('この端末ではコピーのボタンが使えません。文面を長押しして選んでください。','ng')}
 var P=null;
 function faces(){if(!P)return;Array.prototype.forEach.call(document.querySelectorAll('.ava'),function(a){var s=P[a.dataset.no];if(s){a.style.backgroundImage='url('+s+')';a.className='ava has'}})}
-function loadFaces(){var b=new URLSearchParams();b.set('op','photos');b.set('device',me.device);b.set('key',me.key);if(me.token)b.set('token',me.token);fetch(API,{method:'POST',body:b}).then(function(x){return x.json()}).then(function(r){if(r&&r.photos){P=r.photos;faces()}}).catch(function(){})}
+function loadFaces(){api({op:'photos'}).then(function(r){if(r&&r.photos){P=r.photos;faces()}}).catch(function(){})}
 // ---- 入力の欄（シート） ----
 // key：l＝講座、d＝開館日、n＝お知らせ、m＝名簿に足す。閉じると、直しかけの内容は元に戻す（新しく足すときの書きかけは残す）
 var EDITS={l:['lEdit',['lTitle','lDetail','lEdit','lSurvey']],d:['dEdit',['dDate','dDetail','dEdit']],n:['nEdit',['nText','nExpire','nEdit']]};
@@ -219,7 +223,7 @@ function closeSheet(){var k=OPEN;OPEN=null;syncSheet();var e=EDITS[k];if(e&&$(e[
 document.addEventListener('keydown',function(e){if(e.key==='Escape'&&OPEN)closeSheet()});
 // ---- 部品 ----
 function short(label){return String(label).replace(/(\d+)月(\d+)日/,'$1/$2')}
-function toMin(t){var p=String(t||'').split(':');return p[0]*60+ +p[1]}
+var toMin=Yume.toMin;
 function findBox(id,ph,val,on){var w=el('div','kn-find');w.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>';var i=el('input');i.type='search';i.id=id;i.placeholder=ph;i.value=val;i.setAttribute('aria-label',ph);i.autocomplete='off';i.oninput=function(){on(i.value)};w.appendChild(i);return w}
 function hit(q,arr){q=String(q||'').trim().toLowerCase();if(!q)return true;return arr.some(function(v){return String(v||'').toLowerCase().indexOf(q)>=0})}
 function tile(key,label,n,cls,cur,on){var b=el('button','tile '+cls+(cur===key?' on':''));b.type='button';b.setAttribute('aria-pressed',cur===key?'true':'false');b.appendChild(el('div','num',String(n)));b.appendChild(el('div','lab',label));b.onclick=function(){on(cur===key&&key!=='all'?'all':key)};return b}
@@ -336,7 +340,7 @@ function drawPeople(){var r=R,Q=$('people');var mkeep=$('mName')?$('mName').valu
 if(!r.people)return;
 var act=r.people.filter(function(p){return !p.state||p.state==='在籍'});var off=r.people.filter(function(p){return p.state&&p.state!=='在籍'});
 var nC=act.filter(function(p){return p.confirmed}).length,nP=act.filter(function(p){return p.hasPhoto}).length;
-var csv=null;if(r.me.isAdmin){csv=btn('act quiet','出席の記録（CSV）',function(){var b=new URLSearchParams();b.set('op','attendance');b.set('device',me.device);b.set('key',me.key);if(me.token)b.set('token',me.token);fetch(API,{method:'POST',body:b}).then(function(x){return x.json()}).then(function(q){if(!q||!q.attendance){msg((q&&q.message)||'出せませんでした。','ng');return}
+var csv=null;if(r.me.isAdmin){csv=btn('act quiet','出席の記録（CSV）',function(){api({op:'attendance'}).then(function(q){if(!q||!q.attendance){msg((q&&q.message)||'出せませんでした。','ng');return}
 var rows=[['開館日','管理番号','本名','ニックネーム','区分','到着','退出','記録した人']].concat(q.attendance);var text='﻿'+rows.map(function(a){return a.map(function(v){return '"'+String(v==null?'':v).replace(/"/g,'""')+'"'}).join(',')}).join('\r\n');
 var u=URL.createObjectURL(new Blob([text],{type:'text/csv'}));var a=el('a');a.href=u;a.download='shusseki_'+r.today+'.csv';document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},3000);msg('本名つきの出席の記録を保存しました（'+q.attendance.length+'件）。','ok')}).catch(function(){msg('通信に失敗しました。','ng')})});csv.title='本名つきの出席の記録を、CSVで保存します'}
 head(Q,'メンバー',[r.me.isAdmin?btn('act','＋ 名簿に足す',function(){openSheet('m')}):null,csv]);
@@ -400,7 +404,7 @@ var lk=el('div','rowbtn');lk.style.margin='10px 0';var lg=el('a','act quiet','�
 var vl=el('a','act quiet','これまでの控え（版の一覧）を開く');vl.href=r.sheetUrl+'#gid=3103';vl.target='_blank';vl.rel='noopener';vl.style.textDecoration='none';lk.appendChild(vl);tc.appendChild(lk);
 var rd=el('details');rd.appendChild(el('summary','','環境をリセットすると、どうなるか'));rd.appendChild(el('small','cvnote','いまのデータを控えのスプレッドシートに残したうえで、予約・入退室・顔写真・テストの参加者・この端末以外の受付の端末を消します。開館日は「今日（テスト用）と、これから1年ぶん（毎月の第2土曜と第3日曜）」で作り直し、架空のメンバーの予約と、講座を入れ直します。操作の記録は消えません。毎週月曜の朝4時にも、自動でリセットされます。'));tc.appendChild(rd);
 var rb=btn('act warn','環境をリセットする');twice(rb,'環境をリセットする','本当にリセットする（もう一度押す）',resetAll);rb.style.marginTop='10px';tc.appendChild(rb);var rs=el('small','cvnote','終わるまで30秒ほどかかります。試している人がいるときは、先に声をかけてください。');tc.appendChild(rs);colB.appendChild(tc)}}
-function showTab(t,quiet){if(TABS.indexOf(t)<0)t='days';if(OPEN&&!quiet){OPEN=null;syncSheet()}TAB=t;try{localStorage.setItem('yumeaka_kanri_tab',t)}catch(e){}
+function showTab(t,quiet){if(TABS.indexOf(t)<0)t='days';if(OPEN&&!quiet){OPEN=null;syncSheet()}TAB=t;Yume.store.set(Yume.KEYS.kanriTab,t);
 Array.prototype.forEach.call(document.querySelectorAll('#nav button'),function(b){var on=b.dataset.tab===t;b.className=on?'on':'';if(b.id==='tDevices'&&!(R&&(R.spares||R.devices)))b.className='hide';b.setAttribute('aria-selected',on?'true':'false')});
 TABS.forEach(function(i){$(i).className=i===t?'':'hide'});if(!quiet)window.scrollTo(0,0)}
 Array.prototype.forEach.call(document.querySelectorAll('#nav button'),function(b){b.onclick=function(){showTab(b.dataset.tab)}});
@@ -415,7 +419,7 @@ document.addEventListener('visibilitychange',function(){if(R&&document.visibilit
 if(!me||(!me.token&&(!me.device||!me.key))){location.replace('login.html?next=kanri')}else{fitBand();showTab(TAB,true);$('nav').className='kn-tabs hide';load()}
 })();
 </script>
-<script src="staff.js?v=1"></script>
+<script src="staff.js?v=2"></script>
 <script src="linebreak.js?v=1"></script>
 </body>
 </html>

@@ -1,11 +1,12 @@
 // 運営・メンターの人のための、ページの行き来（マイページ・受付・運営画面）。下の帯に、3つの行き先を出す。
 // 役割は、マイページや運営画面が受け口から受け取ったものを、この端末の中に覚えておく。
 // ここで出すのは行き先のリンクだけ。そのページを開けるかどうかは、それぞれの受け口が決める。
+// 保管場所とログインの鍵は、共通の道具（yume.js）で読む。先に yume.js を読みこんでおく。
 (function(){
 'use strict';
-var K='yumeaka_staff_v1';
-function hasLogin(){try{var L=JSON.parse(localStorage.getItem('yumeaka_login_v1')||'null');return !!(L&&L.token)}catch(e){return false}}
-function get(){try{return JSON.parse(localStorage.getItem(K)||'null')}catch(e){return null}}
+var Y=window.Yume,K=Y.KEYS.staff;
+function hasLogin(){return !!Y.token()}
+function get(){return Y.store.get(K)}
 function staff(g){return g==='運営'||g==='メンター'}
 var P='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="';
 var LINKS=[
@@ -22,7 +23,7 @@ LINKS.forEach(function(x){var a=document.createElement('a');a.href=x[1];if(x[0]=
 if(!document.getElementById('staffNavCss')){var st=document.createElement('style');st.id='staffNavCss';st.textContent='body.staff-nav nav.dock.hide{display:block!important}';document.head.appendChild(st)}
 document.body.classList.add('staff-nav')}
 // no：管理番号（わからないときは空）。group：名簿の役割（メンバー・メンター・運営）
-function set(no,group){var c=get()||{};if(no)c.no=String(no);c.group=String(group||'');try{localStorage.setItem(K,JSON.stringify(c))}catch(e){}draw()}
+function set(no,group){var c=get()||{};if(no)c.no=String(no);c.group=String(group||'');Y.store.set(K,c);draw()}
 // この人の役割を、まだ覚えていないか（マイページで、役割を問い合わせるかどうかに使う）
 function need(no){var c=get();return !c||c.no!==String(no)}
 window.YumeStaff={set:set,need:need,draw:draw};

@@ -11,7 +11,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700;900&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="ui.css?v=29">
+<link rel="stylesheet" href="ui.css?v=30">
+<script src="yume.js?v=1"></script>
 <script src="log.js?v=7"></script>
 <style>
 .finder{position:relative;border-radius:var(--r);overflow:hidden;background:#0d1326;aspect-ratio:4/3;margin:0}
@@ -108,26 +109,25 @@
 <script src="jsQR.js"></script>
 <script>
 (function(){
-var API='https://yasuulab-n8n.xvps.jp/webhook/yumeaka-yoyaku-uketsuke-api-5f0c2b';
-var KANRI='https://yasuulab-n8n.xvps.jp/webhook/yumeaka-yoyaku-kanri-api-4c81d9';
-var STORE='yumeaka_uketsuke_v1';
-var $=function(i){return document.getElementById(i)};
-function load(){try{return JSON.parse(localStorage.getItem(STORE)||'null')}catch(e){return null}}
-function save(o){try{localStorage.setItem(STORE,JSON.stringify(o));return true}catch(e){return false}}
-function clear(){try{localStorage.removeItem(STORE)}catch(e){}}
-function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e}
+var API=Yume.API.uketsuke;
+var KANRI=Yume.API.kanri;
+var STORE=Yume.KEYS.device;
+var $=Yume.$;
+function load(){return Yume.store.get(STORE)}
+function save(o){return Yume.store.set(STORE,o)}
+function clear(){Yume.store.del(STORE)}
+var el=Yume.el;
 function note(t,c){var m=$('msg0');m.textContent=t;m.className='note '+(c||'ng')+(t?'':' hide')}
-function postTo(u,o){if(me&&me.login&&me.token)o.token=me.token;var b=new URLSearchParams();for(var k in o)b.set(k,o[k]);return fetch(u,{method:'POST',body:b}).then(function(x){return x.json()})}
+function postTo(u,o){if(me&&me.login&&me.token)o.token=me.token;return Yume.post(u,o)}
 function post(o){return postTo(API,o)}
 function randHex(n){var a=new Uint8Array(n);crypto.getRandomValues(a);var s='';for(var i=0;i<n;i++)s+=('0'+a[i].toString(16)).slice(-2);return s}
-var WD=['日','月','火','水','木','金','土'];
-function dayText(d){var p=d.split('-');if(p.length<3)return '';var w=new Date(Date.UTC(+p[0],p[1]-1,+p[2])).getUTCDay();return (+p[1])+'月'+(+p[2])+'日（'+WD[w]+'）'}
+var dayText=Yume.dayText;
 
 var me=load();
 /* 受付用に登録した端末でなくても、ログインしている運営・メンターは、ログインの鍵で受付を使える（受付をしてよい役割かは、受け口が名簿で確かめる） */
-if(!(me&&me.device&&me.key)){var LG=null;try{LG=JSON.parse(localStorage.getItem('yumeaka_login_v1')||'null')}catch(e){}if(LG&&LG.token)me={device:'',key:'',name:'',token:LG.token,login:true}}
+if(!(me&&me.device&&me.key)){var LG=Yume.token();if(LG)me={device:'',key:'',name:'',token:LG,login:true}}
 var q=new URLSearchParams(location.search);
-var today=new Date(Date.now()+9*3600*1000).toISOString().slice(0,10);
+var today=Yume.today();
 var last='',lastAt=0,busy=false,camOn=false,L={arrived:[],notYet:[],left:[]},tab='arrived';
 
 /* 読み取りの結果を、はんこと大きな名前で見せる */
@@ -164,10 +164,10 @@ box.appendChild(el('div','what',want==='in'?'ネームプレートなしで、�
 var go=el('button','btn',want==='in'?'到着を記録する':'退出を記録する');var no2=el('button','btn quiet','やめる');box.appendChild(go);box.appendChild(no2);
 no2.onclick=closeSheet;go.onclick=function(){closeSheet();tapIn(no,want)};
 if(!/^G-/.test(no))post({op:'face',device:me.device,key:me.key,no:no}).then(function(r){if(r&&r.photo&&$('sheet').className==='sheet'){av.style.backgroundImage='url('+r.photo+')';av.textContent=''}}).catch(function(){})}
-function tapIn(no,want){if(busy)return;busy=true;document.body.classList.add('busy');
-post({op:'tap',device:me.device,key:me.key,day:$('day').value,no:no,want:want}).then(function(r){busy=false;document.body.classList.remove('busy');
+function tapIn(no,want){if(busy)return;busy=true;Yume.busy(true);
+post({op:'tap',device:me.device,key:me.key,day:$('day').value,no:no,want:want}).then(function(r){busy=false;Yume.busy(false);
 if(r.auth===false){stopCam();show('ng','不可','この端末では受付できません',r.message);return}
-lists(r);face(r.photo||'');setTarget(r);showMsg(r.message,r.cls||'',true);window.scrollTo({top:0,behavior:'smooth'})}).catch(function(){busy=false;document.body.classList.remove('busy');show('ng','不可','通信に失敗しました','もう一度、名前を押してください。',true)})}
+lists(r);face(r.photo||'');setTarget(r);showMsg(r.message,r.cls||'',true);window.scrollTo({top:0,behavior:'smooth'})}).catch(function(){busy=false;Yume.busy(false);show('ng','不可','通信に失敗しました','もう一度、名前を押してください。',true)})}
 function openRoster(){var box=$('sheetIn');box.textContent='';$('sheet').className='sheet';box.appendChild(el('div','who','名簿から選ぶ'));
 box.appendChild(el('div','what','ネームプレートを忘れた人の名前を押してください'));
 var ld=el('div','loading');ld.appendChild(el('span','ring'));ld.appendChild(document.createTextNode('名簿を読み込んでいます'));box.appendChild(ld);
@@ -191,13 +191,13 @@ postTo(KANRI,{op:'photos',device:me.device,key:me.key}).then(function(q){if(q&&q
 function lists(r){if(!r||!r.lists)return;L=r.lists;$('n1').textContent=L.arrived.length;$('n2').textContent=L.notYet.length;$('n3').textContent=L.left.length;names()}
 Array.prototype.forEach.call(document.querySelectorAll('.tile'),function(b){b.onclick=function(){tab=b.dataset.k;Array.prototype.forEach.call(document.querySelectorAll('.tile'),function(x){x.className=x.className.replace(/\s*on$/,'')});b.className+=' on';names()}});
 
-function send(code){if(busy)return;busy=true;document.body.classList.add('busy');
-post({op:code?'scan':'open',device:me.device,key:me.key,day:$('day').value,code:code||''}).then(function(r){busy=false;document.body.classList.remove('busy');
+function send(code){if(busy)return;busy=true;Yume.busy(true);
+post({op:code?'scan':'open',device:me.device,key:me.key,day:$('day').value,code:code||''}).then(function(r){busy=false;Yume.busy(false);
 if(r.auth===false&&me.login){stopCam();me=null;openReg();note('ログインでは受付できませんでした。ログインが切れたか、受付ができる役割（運営・メンター）ではありません。\nログインし直すか、この端末を受付用に登録してください。');return}
 if(r.auth===false){stopCam();show('ng','不可','この端末では受付できません',r.message);return}
 lists(r);$('dayLabel').textContent=dayText($('day').value)||'検証用';
 if(!code){idle();return}
-face(r.photo||'');setTarget(r);showMsg(r.message,r.cls||'',true)}).catch(function(){busy=false;document.body.classList.remove('busy');show('ng','不可','通信に失敗しました','もう一度かざしてください。',true)})}
+face(r.photo||'');setTarget(r);showMsg(r.message,r.cls||'',true)}).catch(function(){busy=false;Yume.busy(false);show('ng','不可','通信に失敗しました','もう一度かざしてください。',true)})}
 
 function tick(my){if(!camOn||my!==camTry)return;var v=$('v');
 if(v.readyState===v.HAVE_ENOUGH_DATA){var c=$('c');c.width=v.videoWidth;c.height=v.videoHeight;var x=c.getContext('2d');x.drawImage(v,0,0);
@@ -253,13 +253,13 @@ var h=new URLSearchParams(location.hash.replace(/^#/,''));if(h.get('t'))$('code'
 
 $('regbtn').onclick=function(){var code=$('code').value.replace(/[^0-9A-Za-z]/g,'').toUpperCase();
 if(code.length<8){note('登録コードを入れてください。');return}
-var key=randHex(32);note('登録しています…','warn');document.body.classList.add('busy');$('regbtn').disabled=true;
-post({op:'register',code:code,key:key}).then(function(r){document.body.classList.remove('busy');$('regbtn').disabled=false;
+var key=randHex(32);note('登録しています…','warn');Yume.busy(true);$('regbtn').disabled=true;
+post({op:'register',code:code,key:key}).then(function(r){Yume.busy(false);$('regbtn').disabled=false;
 if(!r.ok){note(r.message||'登録できませんでした。');return}
 me={device:r.device,key:key,name:r.name,no:r.no||''};
 if(!save(me)){note('この端末は情報を保存できない設定のため、登録できませんでした。\nプライベートブラウズを切るか、普段使っているブラウザで開き直してください。');me=null;return}
 history.replaceState(null,'',location.pathname+location.search);
-openApp()}).catch(function(){document.body.classList.remove('busy');$('regbtn').disabled=false;note('通信に失敗しました。もう一度試してください。')})};
+openApp()}).catch(function(){Yume.busy(false);$('regbtn').disabled=false;note('通信に失敗しました。もう一度試してください。')})};
 $('cam').onclick=function(){startCam()};
 $('shoot').onclick=function(){if(!target)return;if(!camOn){show('ng','不可','カメラが使えません','カメラを始めてから、もう一度押してください。');return}
 mode='photo';$('shoot').className='btn quiet hide';$('confirm').className='two hide';$('shutterWrap').className='shutter';$('hint').textContent=photoHint()};
@@ -270,11 +270,11 @@ c.getContext('2d').drawImage(v,(v.videoWidth-s)/2,(v.videoHeight-s)/2,s,s,0,0,28
 shot=c.toDataURL('image/jpeg',0.72);if(shot.length>46000)shot=c.toDataURL('image/jpeg',0.5);
 mode='confirm';$('shutterWrap').className='shutter hide';$('confirm').className='two';face(shot);show('warn','確認',target.who+' さん','この写真で保存しますか？');$('hint').textContent='下のボタンで、保存するか撮り直すかを選ぶ'};
 $('pretry').onclick=function(){mode='photo';$('confirm').className='two hide';$('shutterWrap').className='shutter';$('hint').textContent=photoHint()};
-$('psave').onclick=function(){if(busy)return;busy=true;document.body.classList.add('busy');$('psave').disabled=true;
-post({op:'photo',device:me.device,key:me.key,no:target.no,image:shot}).then(function(r){busy=false;document.body.classList.remove('busy');$('psave').disabled=false;
+$('psave').onclick=function(){if(busy)return;busy=true;Yume.busy(true);$('psave').disabled=true;
+post({op:'photo',device:me.device,key:me.key,no:target.no,image:shot}).then(function(r){busy=false;Yume.busy(false);$('psave').disabled=false;
 if(r.auth===false){scanMode();show('ng','不可','この端末では保存できません',r.message);return}
 scanMode();if(r.saved){if(PH)PH[target.no]=shot;face(shot);setTarget({no:target.no,who:target.who,hasPhoto:true});showMsg(r.message,'ok',true)}else{showMsg(r.message||'保存できませんでした','ng',true);setTarget({no:target.no,who:target.who,hasPhoto:false})}
-}).catch(function(){busy=false;document.body.classList.remove('busy');$('psave').disabled=false;show('ng','不可','通信に失敗しました','もう一度「この写真で保存」を押してください。',true)})};
+}).catch(function(){busy=false;Yume.busy(false);$('psave').disabled=false;show('ng','不可','通信に失敗しました','もう一度「この写真で保存」を押してください。',true)})};
 $('rosterBtn').onclick=openRoster;
 $('sheet').onclick=function(e){if(e.target===$('sheet'))closeSheet()};
 $('day').onchange=function(){send('')};
@@ -287,7 +287,7 @@ postTo(KANRI,{op:'forget',device:old.device,key:old.key}).then(fin).catch(fin)};
 if(me&&((me.device&&me.key)||me.login))openApp();else openReg();
 })();
 </script>
-<script src="staff.js?v=1"></script>
+<script src="staff.js?v=2"></script>
 <script src="linebreak.js?v=1"></script>
 </body>
 </html>
