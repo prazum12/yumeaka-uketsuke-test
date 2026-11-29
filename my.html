@@ -14,9 +14,9 @@
 <link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700;900&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="ui.css?v=31">
 <script src="yume.js?v=1"></script>
-<script src="log.js?v=9"></script>
+<script src="log.js?v=10"></script>
 <script src="cover.js?v=5"></script>
-<script src="icon.js?v=1"></script>
+<script src="icon.js?v=2"></script>
 <style>
 body{padding-bottom:24px}
 /* ネームプレートと同じ並び：紺の帯、色の線、大きなニックネーム、番号 */
@@ -81,8 +81,9 @@ window.YumeKey=Yume.myPage();</script>
 
   <div class="card hide" id="iconCard">
     <div class="step"><h2>アイコンを選ぶ</h2><span id="s3"></span></div>
-    <p class="txt">アイコンは、運営とメンターの画面と受付で、ニックネームの横に出ます。だれなのかを見分けるために使います。選ばなくても使えます。</p>
-    <div class="note warn">顔がわかる写真や、本名・学校名が読める画像は、使わないでください。好きな絵や、ものの写真を選んでください。</div>
+    <p class="txt">アイコンは、運営とメンターの画面と受付で、ニックネームの横に出ます。だれなのかを見分けるために使います。自分のネームプレート（このページの下の画像）にも入ります。選ばなくても使えます。</p>
+    <div class="note warn">顔がわかる写真や、本名・学校名が読める画像は、使わないでください。好きな絵や、ものの写真を選んでください。ネームプレートに入るので、ほかのメンバーにも見えます。合わない画像は、運営が外すことがあります。</div>
+    <div class="note ng hide" id="iconOff">運営が、あなたのアイコンを外しました。顔がわかる写真や、本名・学校名が読める画像など、使えない画像だったためです。別のアイコンを選べます（選ばなくても使えます）。わからないときは、運営に聞いてください。</div>
     <div id="iconBox"></div>
     <button id="iconSave" class="btn" disabled>このアイコンにする</button>
   </div>
@@ -102,7 +103,7 @@ window.YumeKey=Yume.myPage();</script>
 
   <div class="card" id="plateCard">
     <div class="step"><h2>自分のネームプレート</h2></div>
-    <p class="txt">紙のネームプレートと同じものです。紙を忘れた場合は、この画像を受付で見せてください。</p>
+    <p class="txt">紙のネームプレートと同じものです。アイコンを選んでいると、番号の右にアイコンが入ります。紙を忘れた場合は、この画像を受付で見せてください。</p>
     <img id="plateImg" alt="自分のネームプレート" style="display:block;width:100%;border-radius:12px;border:1px solid var(--line)">
     <a id="plateSave" class="btn quiet" style="text-align:center;text-decoration:none;margin-top:10px">画像を保存する</a>
     <small class="foot">保存できないときは、画像を長押しして「写真に追加」や「画像を保存」を選んでください。</small>
@@ -127,7 +128,8 @@ function setFace(src){var f=$('pface');if(src){f.style.backgroundImage='url('+sr
 function render(r){
 if(r.auth===false&&r.login){window.YumeKey.out();return}
 if(!r.ok||!r.profile){$('body').className='hide';msg(r.message||'ログインが必要です。','ng');return}
-P=r.profile;$('body').className='';if(window.YumeStaff)YumeStaff.set(P.no,P.group);msg(r.message||'',r.cls||'ok');
+P=r.profile;$('body').className='';if(window.YumeStaff)YumeStaff.set(P.no,P.group);
+if(!r.message&&P.iconOff&&!P.icon)msg('運営が、あなたのアイコンを外しました。くわしくは、下の「アイコンを選ぶ」を見てください。','warn');else msg(r.message||'',r.cls||'ok');
 var k=P.group==='メンター'?'r-m':P.group==='運営'?'r-s':'';
 $('role').textContent=P.group;$('role').className='role '+k;$('plateIn').className='in '+k;
 $('pname').textContent=P.name;$('pno').textContent='No. '+P.no;
@@ -150,11 +152,14 @@ var IC=null,icPick=null;
 function iconUi(){if(!window.YumeIcon)return;$('iconCard').className='card';var cur=P.icon||'';
 if(!IC)IC=YumeIcon.field($('iconBox'),cur,function(v){icPick=v;$('iconSave').disabled=(v===((P&&P.icon)||''))});else if(icPick===null)IC.set(cur);
 $('iconSave').disabled=(icPick===null||icPick===cur);
-$('s3').textContent=cur?'設定済み':'まだ（なくてもよい）';$('s3').className=cur?'done':'todo'}
+$('s3').textContent=cur?'設定済み':(P.iconOff?'運営が外した':'まだ（なくてもよい）');$('s3').className=cur?'done':'todo';
+// 運営が外したとき：本人が次にアイコンを選ぶまで、この欄に知らせを出す（Discord には知らせない）
+$('iconOff').className='note ng'+(P.iconOff&&!cur?'':' hide')}
 
 // 自分のネームプレートを、紙と同じ並びで描く（91mm×55mm、300dpi相当）
+// アイコンを選んでいる人は、番号の右に丸く入れる。QRコードの大きさと、まわりの白い余白は、アイコンのない人と同じにする（読み取りやすさを変えない）
 function rr(g,x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()}
-function drawPlate(){if(!P||!window.YumeQR)return;var W=1075,H=650,F='"Zen Maru Gothic","Hiragino Maru Gothic ProN","Hiragino Sans","Noto Sans JP",sans-serif';
+function drawPlate(withIcon){if(!P||!window.YumeQR)return Promise.resolve();var W=1075,H=650,F='"Zen Maru Gothic","Hiragino Maru Gothic ProN","Hiragino Sans","Noto Sans JP",sans-serif';
 var acc=P.group==='メンター'?'#ef6c00':P.group==='運営'?'#5e35b1':'#009688';
 var c=document.createElement('canvas');c.width=W;c.height=H;var g=c.getContext('2d');
 g.fillStyle='#fcfaf5';g.fillRect(0,0,W,H);g.fillStyle='#16213e';g.fillRect(0,0,W,132);
@@ -165,8 +170,15 @@ var qs=330,qx=W-qs-48,qy=214;g.fillStyle='#fff';rr(g,qx-14,qy-14,qs+28,qs+28,18)
 var q=YumeQR.make('yumeaka:'+P.no);if(q){var cell=qs/(q.size+4);g.fillStyle='#000';for(var y=0;y<q.size;y++)for(var x=0;x<q.size;x++)if(q.dark(x,y))g.fillRect(Math.floor(qx+(x+2)*cell),Math.floor(qy+(y+2)*cell),Math.ceil(cell),Math.ceil(cell))}
 var maxW=qx-14-62-44,size=168;g.fillStyle='#18181c';for(;size>60;size-=4){g.font='900 '+size+'px '+F;if(g.measureText(P.name).width<=maxW)break}g.font='900 '+size+'px '+F;g.fillText(P.name,62,305);
 g.font='900 62px '+F;var lab='No. '+P.no,lw=g.measureText(lab).width;g.strokeStyle=acc;g.lineWidth=6;rr(g,62,448,lw+56,100,22);g.stroke();g.fillStyle=acc;g.fillText(lab,90,500);
-var u=c.toDataURL('image/png');$('plateImg').src=u;$('plateSave').href=u;$('plateSave').setAttribute('download','yumeaka_nameplate_'+P.no+'.png')}
-function plate(){if(!P)return;var go=function(){try{drawPlate()}catch(e){}};
+var done=function(){var u=c.toDataURL('image/png');$('plateImg').src=u;$('plateSave').href=u;$('plateSave').setAttribute('download','yumeaka_nameplate_'+P.no+'.png')};
+// アイコンの丸：番号の枠の右、QRコードの白い枠より左（44px あける）。入りきらないときは小さくし、それでも入らなければ入れない
+var ic=withIcon&&window.YumeIcon&&YumeIcon.paint?String(P.icon||''):'';
+var ix=62+lw+56+40,room=(qx-14-44)-ix,d=Math.min(132,room-10);
+if(!ic||!YumeIcon.url(ic)||d<88){done();return Promise.resolve()}
+var cx=ix+5+d/2,cy=498;g.fillStyle='#fff';g.beginPath();g.arc(cx,cy,d/2+5,0,2*Math.PI);g.fill();
+return YumeIcon.paint(g,ic,cx,cy,d).then(function(){g.strokeStyle=acc;g.lineWidth=5;g.beginPath();g.arc(cx,cy,d/2+2.5,0,2*Math.PI);g.stroke();done()})}
+// アイコンを入れて描けなかったとき（画像を読めない端末など）は、アイコンなしで描き直す
+function plate(){if(!P)return;var go=function(){var bare=function(){try{drawPlate(false)}catch(e){}};try{drawPlate(true).catch(bare)}catch(e){bare()}};
 if(document.fonts&&document.fonts.load){var t=setTimeout(go,2500);Promise.all([document.fonts.load('900 60px "Zen Maru Gothic"',P.name+P.group+'横須賀プログラミング"夢"アカデミー No.0123456789-'),document.fonts.load('500 24px "Zen Maru Gothic"','横須賀プログラミング“夢”アカデミー')]).then(function(){clearTimeout(t);go()},function(){clearTimeout(t);go()})}else go()}
 
 function stopCam(){camTry++;if(stream){stream.getTracks().forEach(function(t){t.stop()});stream=null}$('v').srcObject=null}

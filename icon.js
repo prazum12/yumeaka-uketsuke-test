@@ -35,6 +35,19 @@ function fill(root,icons,photos){if(!root)return;Array.prototype.forEach.call(ro
 // アイコンの丸を1つ作る（受付の一覧など、いままで丸がなかった所に出すとき）。アイコンがなければ null
 function node(v,no){var u=url(v);if(!u)return null;var a=el('span','ava has');a.style.backgroundImage='url('+u+')';if(no)a.dataset.no=no;return a}
 
+// ネームプレートの画像（canvas）に、アイコンを丸く描く。(cx, cy) が丸の中心、d が直径。描けたら true を返す（Promise）
+// 用意した絵は、SVG の画像を通さずに、同じ線を canvas にそのまま描く（端末によっては、SVG の画像を描くと、canvas を画像として保存できなくなるため）
+function paint(g,v,cx,cy,d){v=String(v||'');var r=d/2;
+  if(v.indexOf('p:')===0){var p=find(v.slice(2));if(!p||!window.Path2D)return Promise.resolve(false);
+    g.save();g.beginPath();g.arc(cx,cy,r,0,2*Math.PI);g.closePath();g.fillStyle=p.bg;g.fill();g.clip();
+    // 画面の絵と同じ置き方：24 の枠の中で、(4.8, 4.8) から 0.6 倍
+    var u=d/24;g.translate(cx-r+4.8*u,cy-r+4.8*u);g.scale(.6*u,.6*u);
+    g.strokeStyle=p.fg;g.lineWidth=2;g.lineCap='round';g.lineJoin='round';g.stroke(new Path2D(p.d));g.restore();return Promise.resolve(true)}
+  if(!url(v))return Promise.resolve(false);
+  return new Promise(function(ok){var im=new Image();
+    im.onload=function(){g.save();g.beginPath();g.arc(cx,cy,r,0,2*Math.PI);g.closePath();g.clip();g.drawImage(im,cx-r,cy-r,d,d);g.restore();ok(true)};
+    im.onerror=function(){ok(false)};im.src=v})}
+
 // ---- マイページの、アイコンを選ぶ欄 ----
 // 端末の画像は、正方形に切り抜いて、小さな JPEG にする。受け口の上限は12000文字。運営画面で全員分をまとめて読むので、8000文字までにしておく
 var SQUARE={W:240,H:240,sizes:[[128,128],[112,112],[96,96]],qs:[0.8,0.65,0.5,0.4],limit:8000};
@@ -71,5 +84,5 @@ function field(parent,now,on){
   w.appendChild(row);w.appendChild(msg);
   parent.appendChild(w);show();
   return {set:function(v){st.v=String(v||'');st.e=null;show()}}}
-window.YumeIcon={presets:P,url:url,fill:fill,node:node,field:field};
+window.YumeIcon={presets:P,url:url,fill:fill,node:node,field:field,paint:paint};
 })();
