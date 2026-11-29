@@ -146,8 +146,8 @@ var kind=cls==='out'?'out':cls==='warn'?'warn':cls==='ok'?'ok':'ng';
 var stamp=kind==='out'?'退出':kind==='ng'?'不可':(i>=0?'到着':'済');
 show(kind,stamp,who.replace(/ さん$/,' さん'),what,scanned);
 if(scanned&&navigator.vibrate){try{navigator.vibrate(kind==='ng'?[60,60,60]:kind==='warn'?[120,60,120]:120)}catch(e){}}}
-function idle(){face('');setTarget(null);show('idle','受付','読み取りを待っています','来たときも、帰るときも、ネームプレートを読み取ります')}
-function waiting(){show('idle','','準備しています','名簿と予約を確かめています');$('stamp').className='stamp wait'}
+function idle(){face('');setTarget(null);show('idle','受付','読み取りを待っています','到着時と退出時に、ネームプレートを読み取ります')}
+function waiting(){show('idle','','準備しています','名簿と予約を確認しています');$('stamp').className='stamp wait'}
 
 function names(){var box=$('names');box.textContent='';var a=L[tab]||[];var k=tab==='arrived'?'here':tab==='left'?'gone':'yet';
 box.parentNode.className='list sec s-'+k;
@@ -237,7 +237,7 @@ wd.stall++;
 if(wd.blocked||wd.stall<2||Date.now()<wd.next)return;
 wd.fails++;wd.stall=0;wd.next=Date.now()+Math.min(20000,3000*wd.fails);
 startCam(true)},2000);
-/* ほかの画面へ移るときはカメラを手放し、戻ってきたら始め直す */
+/* 他の画面へ移るときはカメラを手放し、戻ってきたら始め直す */
 window.addEventListener('pagehide',function(){camTry++;stopCam()});
 window.addEventListener('pageshow',function(e){if(e.persisted&&me&&me.device)startCam()});
 document.addEventListener('visibilitychange',function(){if(document.visibilityState!=='visible'||!me||!me.device)return;var v=$('v');var live=v.srcObject&&v.srcObject.getTracks().some(function(t){return t.readyState==='live'});if(!live)startCam()});
@@ -257,7 +257,7 @@ var key=randHex(32);note('登録しています…','warn');document.body.classL
 post({op:'register',code:code,key:key}).then(function(r){document.body.classList.remove('busy');$('regbtn').disabled=false;
 if(!r.ok){note(r.message||'登録できませんでした。');return}
 me={device:r.device,key:key,name:r.name,no:r.no||''};
-if(!save(me)){note('この端末は情報を保存できない設定のため、登録できませんでした。\nプライベートブラウズを切るか、ふだん使っているブラウザで開き直してください。');me=null;return}
+if(!save(me)){note('この端末は情報を保存できない設定のため、登録できませんでした。\nプライベートブラウズを切るか、普段使っているブラウザで開き直してください。');me=null;return}
 history.replaceState(null,'',location.pathname+location.search);
 openApp()}).catch(function(){document.body.classList.remove('busy');$('regbtn').disabled=false;note('通信に失敗しました。もう一度試してください。')})};
 $('cam').onclick=function(){startCam()};

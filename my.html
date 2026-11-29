@@ -53,7 +53,7 @@ window.YumeKey=(function(){var L=null;try{L=JSON.parse(localStorage.getItem('yum
 document.getElementById('tabY').href='yoyaku.html';document.getElementById('tabM').href='my.html';
 var here=/my\.html/.test(location.pathname)?'my':'yoyaku';
 return {key:(L&&L.token)||'',hash:'',out:function(){try{localStorage.removeItem('yumeaka_login_v1');localStorage.removeItem('yumeaka_staff_v1')}catch(e){}location.replace('login.html?next='+here)}}})();</script>
-<div class="loading" id="load"><span class="ring"></span>登録の内容を確かめています</div>
+<div class="loading" id="load"><span class="ring"></span>登録内容を確認しています</div>
 <div id="msg" class="note hide"></div>
 
 <div id="body" class="hide">
@@ -63,28 +63,28 @@ return {key:(L&&L.token)||'',hash:'',out:function(){try{localStorage.removeItem(
   </div>
 
   <div class="card">
-    <div class="step"><h2 id="regH">登録の内容を確かめる</h2><span id="s1"></span></div>
-    <p class="txt">ニックネームは、ネームプレートに載る名前です。ふだん、ほかの人に見えるのは、このニックネームだけです。変えたい場合は、ここで直してください。</p>
+    <div class="step"><h2 id="regH">登録内容を確認する</h2><span id="s1"></span></div>
+    <p class="txt">ニックネームはネームプレートに表示される名前です。他の人に見えるのはニックネームだけです。変更したい場合はここで直してください。</p>
     <label for="name">ニックネーム（12文字まで）</label>
     <input id="name" maxlength="12" autocomplete="off">
-    <p id="realDone" class="txt hide" style="margin-top:16px">本名とふりがな：登録ずみ（この画面には出しません。見られるのは運営だけです。直すときは、運営に伝えてください）</p>
+    <p id="realDone" class="txt hide" style="margin-top:16px">本名とふりがな：登録済み（この画面には表示しません。見られるのは運営だけです。変更したい場合は運営に伝えてください）</p>
     <div id="realWrap" class="hide">
-      <p class="txt" style="margin-top:16px">本名は、運営だけが見ます。ほかの人の画面には出ません。</p>
-      <label for="real">本名（姓と名のあいだを、空けてください）</label>
+      <p class="txt" style="margin-top:16px">本名は運営だけが見られます。他の人の画面には表示されません。</p>
+      <label for="real">本名（姓と名の間にスペース）</label>
       <input id="real" maxlength="40" autocomplete="name" placeholder="山田 太郎">
       <label for="kana" style="margin-top:10px">ふりがな（ひらがな）</label>
       <input id="kana" maxlength="60" autocomplete="off" placeholder="やまだ たろう">
-      <small class="foot">全角の空白は、半角に直します。カタカナで入れたふりがなは、ひらがなに直します。</small>
+      <small class="foot">全角スペースは半角に、カタカナのふりがなはひらがなに自動で直します。</small>
     </div>
     <button id="ok" class="btn">この内容で確認する</button>
   </div>
 
   <div class="card hide" id="photoCard">
     <div class="step"><h2>顔写真を登録する</h2><span id="s2"></span></div>
-    <p class="txt" id="ptxt">運営だけが見られる写真です。受付で、顔と名前を確かめるために使います。いま撮らずに、あとで登録してもかまいません。運営が、開館日に受付で撮ることもできます。</p>
+    <p class="txt" id="ptxt">運営だけが見られる写真で、受付での本人確認に使います。後から登録することも、開館日に受付で運営に撮ってもらうこともできます。</p>
     <div class="cam hide" id="cam">
       <video id="v" playsinline muted></video>
-      <img id="shotImg" class="hide" alt="いま撮った写真">
+      <img id="shotImg" class="hide" alt="撮影した写真">
       <div class="hint" id="hint"></div>
       <div class="shutter" id="shutterWrap"><button class="back" id="pcancel">やめる</button><button class="snap" id="snap" aria-label="撮る"></button><button class="back" id="flip">外側のカメラ</button></div>
     </div>
@@ -94,14 +94,14 @@ return {key:(L&&L.token)||'',hash:'',out:function(){try{localStorage.removeItem(
 
   <div class="card" id="plateCard">
     <div class="step"><h2>自分のネームプレート</h2></div>
-    <p class="txt">紙のネームプレートと同じものです。紙を忘れたときは、この画像を受付で見せても受付できます。</p>
+    <p class="txt">紙のネームプレートと同じものです。紙を忘れた場合は、この画像を受付で見せてください。</p>
     <img id="plateImg" alt="自分のネームプレート" style="display:block;width:100%;border-radius:12px;border:1px solid var(--line)">
     <a id="plateSave" class="btn quiet" style="text-align:center;text-decoration:none;margin-top:10px">画像を保存する</a>
     <small class="foot">保存できないときは、画像を長押しして「写真に追加」や「画像を保存」を選んでください。</small>
   </div>
 
   <a class="btn quiet" id="toYoyaku" style="text-align:center;text-decoration:none">予約・講座のページへ</a>
-  <small class="foot">ログインしたままの端末を、ほかの人に貸さないでください。<a href="login.html">ログインの画面（ログアウトもここから）</a>　<a href="tsukaikata.html">使い方</a></small>
+  <small class="foot">ログインしたままの端末を、他の人に貸さないでください。<a href="login.html">ログインの画面（ログアウトもここから）</a>　<a href="tsukaikata.html">使い方</a></small>
 </div>
 </main>
 <script src="qr1m.js?v=1"></script>
@@ -129,10 +129,10 @@ if(r.photo)setFace(r.photo);else if(!P.hasPhoto)setFace('');
 if(P.confirmedAt){try{localStorage.setItem('yumeaka_confirmed_v1',String(P.no))}catch(e){}}
 $('s1').textContent=P.confirmedAt?'確認済み':'まだ';$('s1').className=P.confirmedAt?'done':'todo';
 // 本名がまだ入っていない人には、本名とふりがなの欄を出す（もう入っている人には出さない。本名そのものは、この画面には出さない）
-$('realWrap').className=P.needReal?'':'hide';$('realDone').className=P.needReal?'txt hide':'txt';$('regH').textContent=P.needReal?'はじめの登録':'登録の内容を確かめる';
+$('realWrap').className=P.needReal?'':'hide';$('realDone').className=P.needReal?'txt hide':'txt';$('regH').textContent=P.needReal?'最初の登録':'登録内容を確認する';
 $('ok').textContent=P.needReal?'この内容で登録する':(P.confirmedAt?'ニックネームを直して、もう一度確認する':'この内容で確認する');
 // 顔写真は、設定が「入」のときだけ、本人が登録できる。撮らなくても先に進める。登録した写真は、この画面には出さない（見られるのは、運営だけ）
-$('photoCard').className=P.photoOn?'card':'card hide';$('s2').textContent=P.hasPhoto?'登録済み':'まだ（あとでもよい）';$('s2').className=P.hasPhoto?'done':'todo';
+$('photoCard').className=P.photoOn?'card':'card hide';$('s2').textContent=P.hasPhoto?'登録済み':'まだ（後からでもよい）';$('s2').className=P.hasPhoto?'done':'todo';
 if($('cam').className.indexOf('hide')>=0)$('shoot').textContent=P.hasPhoto?'顔写真を撮り直す':'顔写真を撮る';
 $('toYoyaku').href='yoyaku.html'+((window.YumeKey&&window.YumeKey.hash)||'');plate()}
 
@@ -172,7 +172,7 @@ $('ok').onclick=function(){var n=$('name').value.replace(/\s+/g,' ').trim();if(!
 var o={op:'confirm',name:n};
 if(P&&P.needReal){var rl=fixReal($('real').value),kn=fixKana($('kana').value);$('real').value=rl;$('kana').value=kn;
 if(!rl){msg('本名を入れてください。','ng');return}
-if(!/^\S+( \S+)+$/.test(rl)){msg('本名は、姓と名のあいだを空けて入れてください（例：山田 太郎）。','ng');$('real').focus();return}
+if(!/^\S+( \S+)+$/.test(rl)){msg('本名は、姓と名の間にスペースを入れてください（例：山田 太郎）。','ng');$('real').focus();return}
 if(!kn){msg('ふりがなを入れてください。','ng');return}
 if(!/^[ぁ-ゖー]+( [ぁ-ゖー]+)*$/.test(kn)){msg('ふりがなは、ひらがなで入れてください。','ng');$('kana').focus();return}
 o.real=rl;o.kana=kn}
