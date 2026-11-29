@@ -11,9 +11,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700;900&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="ui.css?v=30">
+<link rel="stylesheet" href="ui.css?v=31">
 <script src="yume.js?v=1"></script>
-<script src="log.js?v=7"></script>
+<script src="log.js?v=9"></script>
+<script src="icon.js?v=1"></script>
 <style>
 .finder{position:relative;border-radius:var(--r);overflow:hidden;background:#0d1326;aspect-ratio:4/3;margin:0}
 .finder video{width:100%;height:100%;object-fit:cover;display:block}
@@ -133,13 +134,17 @@ var last='',lastAt=0,busy=false,camOn=false,L={arrived:[],notYet:[],left:[]},tab
 /* 読み取りの結果を、はんこと大きな名前で見せる */
 var mode='scan',target=null,shot='',facing='environment',PH=null;
 function photoHint(){return (target?target.who+' さんの':'')+'顔を枠に入れて、赤い丸を押す'}
-function face(src){var f=$('face');if(src){f.src=src;f.className='face';$('result').classList.add('has-face')}else{f.removeAttribute('src');f.className='face hide';$('result').classList.remove('has-face')}}
+// 顔写真（運営だけ）があれば顔写真、なければ本人が選んだアイコン（no＝管理番号）を出す
+function face(src,no){var f=$('face');var ic=(!src&&no&&window.YumeIcon)?YumeIcon.url(ICONS[no]):'';if(src||ic){f.src=src||ic;f.className=src?'face':'face ic';f.alt=src?'登録されている顔写真':'本人が選んだアイコン';$('result').classList.add('has-face')}else{f.removeAttribute('src');f.className='face hide';$('result').classList.remove('has-face')}}
 var PHOTO=false;
+/* 本人が選んだアイコン（管理番号 → アイコン）。運営画面の受け口から、まとめてもらう */
+var ICONS={};
+function loadIcons(){postTo(KANRI,{op:'icons',device:me.device,key:me.key}).then(function(r){if(r&&r.icons){ICONS=r.icons;names();if($('sheet').className==='sheet')YumeIcon.fill($('sheetIn'),ICONS,PH)}}).catch(function(){})}
 function setTarget(r){if(r&&r.me)PHOTO=!!r.me.photoOn;if(r&&r.no&&!r.guest&&PHOTO){target={no:r.no,who:r.who||''};$('shoot').className='btn quiet';$('shoot').textContent=r.hasPhoto?'顔写真を撮り直す':'顔写真を撮る（まだ登録されていません）'}else{target=null;$('shoot').className='btn quiet hide'}}
 function scanMode(){mode='scan';$('shutterWrap').className='shutter hide';$('confirm').className='two hide';$('hint').textContent='ネームプレートのQRコードを枠に入れる';
 /* 内側のカメラで撮ったあとは、QRコードを読むために外側のカメラへ戻す */
 if(facing==='user'){facing='environment';startCam()}}
-function show(kind,stamp,who,what,pop){var r=$('result');r.className='result r-'+kind+($('face').className==='face'?' has-face':'');var s=$('stamp');s.textContent=stamp;
+function show(kind,stamp,who,what,pop){var r=$('result');r.className='result r-'+kind+($('face').className.indexOf('hide')<0?' has-face':'');var s=$('stamp');s.textContent=stamp;
 s.className='stamp';if(pop){void s.offsetWidth;s.className='stamp pop'}$('who2').textContent=who;$('what').textContent=what||''}
 function showMsg(message,cls,scanned){var i=message.indexOf('\n');var who=i>=0?message.slice(0,i):message;var what=i>=0?message.slice(i+1):'';
 var kind=cls==='out'?'out':cls==='warn'?'warn':cls==='ok'?'ok':'ng';
@@ -154,12 +159,12 @@ box.parentNode.className='list sec s-'+k;
 if(!a.length){box.appendChild(el('div','empty',tab==='notYet'?'全員そろっています':tab==='arrived'?'まだ誰も来ていません':'まだ誰も帰っていません'));return}
 var nos=L[tab+'No']||[];var can=tab==='arrived';
 $('tip').textContent=can?(tab==='notYet'?'ネームプレートを忘れた人には、運営が予備のネームプレートを渡します':'名前を押すと、ネームプレートなしで退出を記録できます'):'';
-a.forEach(function(t,i){var m=/^(.*)（(.*)）$/.exec(t);var nm=m?m[1]:t;var c=el('div','chip'+(can&&nos[i]?' tapme':''));c.appendChild(el('div','cname',nm));if(m)c.appendChild(el('div','csub',m[2]));
+a.forEach(function(t,i){var m=/^(.*)（(.*)）$/.exec(t);var nm=m?m[1]:t;var av=(nos[i]&&window.YumeIcon)?YumeIcon.node(ICONS[nos[i]],nos[i]):null;var c=el('div','chip'+(av?' wa':'')+(can&&nos[i]?' tapme':''));var bd=c;if(av){c.appendChild(av);bd=el('div');c.appendChild(bd)}bd.appendChild(el('div','cname',nm));if(m)bd.appendChild(el('div','csub',m[2]));
 if(can&&nos[i]){c.setAttribute('role','button');c.tabIndex=0;c.onclick=function(){ask(nos[i],nm,tab==='notYet'?'in':'out')}}box.appendChild(c)})}
 function closeSheet(){$('sheet').className='sheet hide';$('sheetIn').textContent=''}
 /* 名前から受け付ける前に、顔写真つきで1回確かめる */
 function ask(no,name,want){var box=$('sheetIn');box.textContent='';$('sheet').className='sheet';
-var av=el('div','bigface',name.slice(0,1));box.appendChild(av);box.appendChild(el('div','who',name+' さん'));
+var av=el('div','bigface',name.slice(0,1));var iu=window.YumeIcon?YumeIcon.url(ICONS[no]):'';if(iu){av.style.backgroundImage='url('+iu+')';av.textContent=''}box.appendChild(av);box.appendChild(el('div','who',name+' さん'));
 box.appendChild(el('div','what',want==='in'?'ネームプレートなしで、到着を記録します':'ネームプレートなしで、退出を記録します'));
 var go=el('button','btn',want==='in'?'到着を記録する':'退出を記録する');var no2=el('button','btn quiet','やめる');box.appendChild(go);box.appendChild(no2);
 no2.onclick=closeSheet;go.onclick=function(){closeSheet();tapIn(no,want)};
@@ -167,7 +172,7 @@ if(!/^G-/.test(no))post({op:'face',device:me.device,key:me.key,no:no}).then(func
 function tapIn(no,want){if(busy)return;busy=true;Yume.busy(true);
 post({op:'tap',device:me.device,key:me.key,day:$('day').value,no:no,want:want}).then(function(r){busy=false;Yume.busy(false);
 if(r.auth===false){stopCam();show('ng','不可','この端末では受付できません',r.message);return}
-lists(r);face(r.photo||'');setTarget(r);showMsg(r.message,r.cls||'',true);window.scrollTo({top:0,behavior:'smooth'})}).catch(function(){busy=false;Yume.busy(false);show('ng','不可','通信に失敗しました','もう一度、名前を押してください。',true)})}
+lists(r);face(r.photo||'',r.no);setTarget(r);showMsg(r.message,r.cls||'',true);window.scrollTo({top:0,behavior:'smooth'})}).catch(function(){busy=false;Yume.busy(false);show('ng','不可','通信に失敗しました','もう一度、名前を押してください。',true)})}
 function openRoster(){var box=$('sheetIn');box.textContent='';$('sheet').className='sheet';box.appendChild(el('div','who','名簿から選ぶ'));
 box.appendChild(el('div','what','ネームプレートを忘れた人の名前を押してください'));
 var ld=el('div','loading');ld.appendChild(el('span','ring'));ld.appendChild(document.createTextNode('名簿を読み込んでいます'));box.appendChild(ld);
@@ -184,8 +189,9 @@ bd.appendChild(el('div','csub',gone?'もう帰りました':here?'来ていま�
 if(!gone){c.setAttribute('role','button');c.tabIndex=0;c.onclick=function(){ask(p.no,p.name,here?'out':'in')}}ch.appendChild(c)});box.appendChild(ch)});
 box.appendChild(x);
 /* 顔写真は名簿とは別に取りにいき、届いたら札にはめる */
-var fill=function(P){Array.prototype.forEach.call(box.querySelectorAll('.ava'),function(a){var u=P[a.dataset.no];if(u){a.style.backgroundImage='url('+u+')';a.className='ava has'}})};
-if(PH)fill(PH);
+/* アイコン（本人が選んだもの）は、名簿を開いたときから出す。顔写真があれば、顔写真にする */
+var fill=function(P){YumeIcon.fill(box,ICONS,P)};
+fill(PH||{});
 postTo(KANRI,{op:'photos',device:me.device,key:me.key}).then(function(q){if(q&&q.photos){PH=q.photos;if($('sheet').className==='sheet')fill(PH)}}).catch(function(){})
 }).catch(function(){ld.remove();box.appendChild(el('div','note ng','通信に失敗しました。もう一度試してください。'));box.appendChild(x)})}
 function lists(r){if(!r||!r.lists)return;L=r.lists;$('n1').textContent=L.arrived.length;$('n2').textContent=L.notYet.length;$('n3').textContent=L.left.length;names()}
@@ -197,7 +203,7 @@ if(r.auth===false&&me.login){stopCam();me=null;openReg();note('ログインで�
 if(r.auth===false){stopCam();show('ng','不可','この端末では受付できません',r.message);return}
 lists(r);$('dayLabel').textContent=dayText($('day').value)||'検証用';
 if(!code){idle();return}
-face(r.photo||'');setTarget(r);showMsg(r.message,r.cls||'',true)}).catch(function(){busy=false;Yume.busy(false);show('ng','不可','通信に失敗しました','もう一度かざしてください。',true)})}
+face(r.photo||'',r.no);setTarget(r);showMsg(r.message,r.cls||'',true)}).catch(function(){busy=false;Yume.busy(false);show('ng','不可','通信に失敗しました','もう一度かざしてください。',true)})}
 
 function tick(my){if(!camOn||my!==camTry)return;var v=$('v');
 if(v.readyState===v.HAVE_ENOUGH_DATA){var c=$('c');c.width=v.videoWidth;c.height=v.videoHeight;var x=c.getContext('2d');x.drawImage(v,0,0);
@@ -244,7 +250,7 @@ document.addEventListener('visibilitychange',function(){if(document.visibilitySt
 
 function openApp(){$('reg').className='hide';$('app').className='';$('dock').className='dock';note('');
 $('who').textContent=me.login?'ログインして使っています（この端末は、受付用に登録していません）':'この端末：'+me.name+'（'+me.device+'）';$('forget').className=me.login?'btn danger hide':'btn danger';
-waiting();startCam();
+waiting();startCam();loadIcons();
 if(q.get('day')){$('day').value=q.get('day');send('');return}
 $('day').value=today;
 postTo(KANRI,{op:'nextday',device:me.device,key:me.key}).then(function(r){if(r&&r.day)$('day').value=r.day;send('')}).catch(function(){send('')})}

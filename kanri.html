@@ -11,10 +11,11 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700;900&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="ui.css?v=30">
+<link rel="stylesheet" href="ui.css?v=31">
 <script src="yume.js?v=1"></script>
-<script src="log.js?v=7"></script>
+<script src="log.js?v=9"></script>
 <script src="cover.js?v=5"></script>
+<script src="icon.js?v=1"></script>
 <style>
 /* 運営画面だけの見た目。予約の台帳や、お店の管理画面でよく使われる形にそろえる：
    上にタブ、1日ずつ切りかえる出欠、検索と絞りこみ、入力は「＋」で開く欄、知らせは上に出る帯 */
@@ -207,8 +208,10 @@ c.appendChild(el('small','foot','リンクと登録コードは、いまこの�
 c.scrollIntoView({behavior:'smooth',block:'start'})}
 function copy(text,btn){var done=function(){var o=btn.textContent;btn.textContent='コピーしました';setTimeout(function(){btn.textContent=o},1500)};
 if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(done).catch(function(){msg('コピーできませんでした。文面を長押しして選んでください。','ng')})}else msg('この端末ではコピーのボタンが使えません。文面を長押しして選んでください。','ng')}
-var P=null;
-function faces(){if(!P)return;Array.prototype.forEach.call(document.querySelectorAll('.ava'),function(a){var s=P[a.dataset.no];if(s){a.style.backgroundImage='url('+s+')';a.className='ava has'}})}
+// 丸に、顔写真（運営だけ。P）か、本人が選んだアイコン（ICONS）をはめる
+var P=null,ICONS=null;
+function faces(){if(!P&&!ICONS)return;YumeIcon.fill(document,ICONS,P)}
+function loadIcons(){api({op:'icons'}).then(function(r){if(r&&r.icons){ICONS=r.icons;faces()}}).catch(function(){})}
 function loadFaces(){api({op:'photos'}).then(function(r){if(r&&r.photos){P=r.photos;faces()}}).catch(function(){})}
 // ---- 入力の欄（シート） ----
 // key：l＝講座、d＝開館日、n＝お知らせ、m＝名簿に足す。閉じると、直しかけの内容は元に戻す（新しく足すときの書きかけは残す）
@@ -230,7 +233,7 @@ function tile(key,label,n,cls,cur,on){var b=el('button','tile '+cls+(cur===key?'
 function head(parent,title,btns){var h=el('div','kn-head');h.appendChild(el('h2','',title));(btns||[]).forEach(function(b){if(b)h.appendChild(b)});parent.appendChild(h);return h}
 function btn(cls,label,fn){var b=el('button',cls,label);b.type='button';if(fn)b.onclick=fn;return b}
 // ---- 画面を描く ----
-function render(r){R=r;LAST=Date.now();if(window.YumeStaff&&!r.me.device&&me.token)YumeStaff.set('',r.me.isAdmin?'運営':'メンター');$('load').className='loading hide';setTimeout(function(){CV.asking=false;if(YumeCover.need())CV.fetch()},0);setTimeout(function(){if(!r.me.photoOn)return;if(P)faces();else loadFaces()},0);
+function render(r){R=r;LAST=Date.now();if(window.YumeStaff&&!r.me.device&&me.token)YumeStaff.set('',r.me.isAdmin?'運営':'メンター');$('load').className='loading hide';setTimeout(function(){CV.asking=false;if(YumeCover.need())CV.fetch()},0);setTimeout(function(){if(!r.me.photoOn)return;if(P)faces();else loadFaces()},0);setTimeout(function(){if(!ICONS)loadIcons()},0);
 $('who').textContent=r.me.name+' さん'+(r.me.device?'の端末':'')+(r.me.isAdmin?'':'（メンター用の表示）');
 $('nav').className='kn-tabs';$('bar').className='kn-bar';$('foot').className='';$('sheet').href=r.sheetUrl;$('stamp').textContent=r.hm?r.hm+' の内容':'';
 $('tDevices').className=(r.spares||r.devices)?'':'hide';if(TAB==='devices'&&!(r.spares||r.devices))TAB='days';
@@ -269,7 +272,7 @@ if(p.adult)top.appendChild(el('span','badge b-adult',p.group==='運営'?'運営'
 if(p.offDraft)top.appendChild(el('span','badge b-walk','控えに入っていない予約'));if(p.late)top.appendChild(el('span','badge b-late','未着'));if(r.me.photoOn&&!p.hasPhoto&&!p.guest)top.appendChild(el('span','badge b-nophoto','写真まだ'));bd.appendChild(top);
 bd.appendChild(el('div','csub','No. '+p.no+(p.time?'　予定 '+p.time:'')));row.appendChild(bd);
 var tm=el('div','kn-rtime');if(g[0]==='yet'){tm.appendChild(el('b','',p.arr||'—'));tm.appendChild(document.createTextNode('到着予定'))}else if(g[0]==='here'){tm.appendChild(el('b','',p.at||''));tm.appendChild(document.createTextNode('到着'))}else{tm.appendChild(el('b','',(p.at||'')+'〜'+(p.out||'')));tm.appendChild(document.createTextNode('いた時間'))}row.appendChild(tm);box.appendChild(row)})});
-if(P)faces()}
+if(P||ICONS)faces()}
 list();if(foc){var q=$('fq');q.focus();try{q.setSelectionRange(q.value.length,q.value.length)}catch(e){}}
 // 右（せまい画面では下）：順番待ちと、返事のない人
 if((d.waiters&&d.waiters.length)||(r.me.isAdmin&&d.kids.length)){var ww=el('div','card');ww.appendChild(el('h2','','順番待ち　'+(d.waiters||[]).length+'人'));
@@ -361,7 +364,7 @@ bd.appendChild(el('div','csub',(r.me.isAdmin?(p.real?p.real:'本名まだ')+'　
 var bx=el('div','rowbtn');
 if(r.me.isAdmin&&(!p.state||p.state==='在籍')){var cb=btn('act quiet','招待リンクを出す');twice(cb,'招待リンクを出す','本当に出す',function(){plan({op:'issueCode',target:p.no},null,function(x){invite(p,x)})});bx.appendChild(cb)}
 if(r.me.photoOn&&p.hasPhoto&&r.me.isAdmin){var k=btn('act quiet','写真を消す');k.onclick=function(){if(k.dataset.sure){call({op:'removePhoto',target:p.no})}else{k.dataset.sure='1';k.className='act warn';k.textContent='本当に消す（戻せません）';setTimeout(function(){delete k.dataset.sure;k.className='act quiet';k.textContent='写真を消す'},6000)}};bx.appendChild(k)}
-if(bx.childNodes.length)row.appendChild(bx);lw.appendChild(row)});if(P)faces()}
+if(bx.childNodes.length)row.appendChild(bx);lw.appendChild(row)});if(P||ICONS)faces()}
 list();if(foc){var q=$('mq');q.focus();try{q.setSelectionRange(q.value.length,q.value.length)}catch(e){}}
 c.appendChild(el('small','foot','本人の確認と、本名の登録は、マイページの「ネームプレート・登録」で本人が行います。'+(r.me.isAdmin?'本名は、運営にだけ出ています。':'')+(r.me.photoOn?'顔写真は、本人がマイページで登録するか、運営が開館日に受付で撮ります。見られるのは運営だけです。退会・修了した人の顔写真は「写真を消す」で消します。消した写真は元に戻せません。':'')));
 if(r.me.isAdmin){var mc=sheet(Q,'m','名簿に人を足す（テストの参加者）');var ml=el('label','','ニックネーム（12文字まで）');ml.setAttribute('for','mName');mc.appendChild(ml);var mn=el('input');mn.id='mName';mn.maxLength=12;mn.value=mkeep;mc.appendChild(mn);var ml2=el('label','','役割');ml2.setAttribute('for','mGroup');mc.appendChild(ml2);var mg=el('select');mg.id='mGroup';['メンバー','メンター'].forEach(function(v){var o=el('option','',v);o.value=v;mg.appendChild(o)});if(mgk)mg.value=mgk;mc.appendChild(mg);
@@ -408,7 +411,7 @@ function showTab(t,quiet){if(TABS.indexOf(t)<0)t='days';if(OPEN&&!quiet){OPEN=nu
 Array.prototype.forEach.call(document.querySelectorAll('#nav button'),function(b){var on=b.dataset.tab===t;b.className=on?'on':'';if(b.id==='tDevices'&&!(R&&(R.spares||R.devices)))b.className='hide';b.setAttribute('aria-selected',on?'true':'false')});
 TABS.forEach(function(i){$(i).className=i===t?'':'hide'});if(!quiet)window.scrollTo(0,0)}
 Array.prototype.forEach.call(document.querySelectorAll('#nav button'),function(b){b.onclick=function(){showTab(b.dataset.tab)}});
-$('reload').onclick=function(){load(function(){msg('最新の内容にしました。','ok')})};
+$('reload').onclick=function(){ICONS=null;load(function(){msg('最新の内容にしました。','ok')})};
 // 上の帯の高さに合わせて、タブを帯のすぐ下に止める
 function fitBand(){var b=$('band');if(b)document.documentElement.style.setProperty('--bh',b.offsetHeight+'px')}
 window.addEventListener('resize',fitBand);

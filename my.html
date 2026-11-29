@@ -12,9 +12,11 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700;900&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="ui.css?v=30">
+<link rel="stylesheet" href="ui.css?v=31">
 <script src="yume.js?v=1"></script>
-<script src="log.js?v=7"></script>
+<script src="log.js?v=9"></script>
+<script src="cover.js?v=5"></script>
+<script src="icon.js?v=1"></script>
 <style>
 body{padding-bottom:24px}
 /* ネームプレートと同じ並び：紺の帯、色の線、大きなニックネーム、番号 */
@@ -77,6 +79,14 @@ window.YumeKey=Yume.myPage();</script>
     <button id="ok" class="btn">この内容で確認する</button>
   </div>
 
+  <div class="card hide" id="iconCard">
+    <div class="step"><h2>アイコンを選ぶ</h2><span id="s3"></span></div>
+    <p class="txt">アイコンは、運営とメンターの画面と受付で、ニックネームの横に出ます。だれなのかを見分けるために使います。選ばなくても使えます。</p>
+    <div class="note warn">顔がわかる写真や、本名・学校名が読める画像は、使わないでください。好きな絵や、ものの写真を選んでください。</div>
+    <div id="iconBox"></div>
+    <button id="iconSave" class="btn" disabled>このアイコンにする</button>
+  </div>
+
   <div class="card hide" id="photoCard">
     <div class="step"><h2>顔写真を登録する</h2><span id="s2"></span></div>
     <p class="txt" id="ptxt">運営だけが見られる写真で、受付での本人確認に使います。後から登録することも、開館日に受付で運営に撮ってもらうこともできます。</p>
@@ -112,7 +122,7 @@ var busy=false,P=null,facing='user',stream=null,shot='',camTry=0;
 function msg(t,c){var m=$('msg');m.textContent=t||'';m.className='note '+(c||'ng')+(t?'':' hide')}
 function call(o,done){if(busy)return;busy=true;Yume.busy(true);o.token=key;
 Yume.post(API,o).then(function(r){busy=false;Yume.busy(false);$('load').className='loading hide';done(r)})
-.catch(function(){busy=false;Yume.busy(false);$('load').className='loading hide';$('psave').disabled=false;msg('通信に失敗しました。もう一度試してください。','ng')})}
+.catch(function(){busy=false;Yume.busy(false);$('load').className='loading hide';$('psave').disabled=false;$('iconSave').disabled=(icPick===null);msg('通信に失敗しました。もう一度試してください。','ng')})}
 function setFace(src){var f=$('pface');if(src){f.style.backgroundImage='url('+src+')';f.textContent=''}else{f.style.backgroundImage='';f.textContent=P?P.name.slice(0,1):''}}
 function render(r){
 if(r.auth===false&&r.login){window.YumeKey.out();return}
@@ -123,7 +133,8 @@ $('role').textContent=P.group;$('role').className='role '+k;$('plateIn').classNa
 $('pname').textContent=P.name;$('pno').textContent='No. '+P.no;
 // 断られたとき（入れ直してもらうとき）は、入れかけのニックネームを消さない
 if(document.activeElement!==$('name')&&r.cls!=='ng')$('name').value=P.name;
-if(r.photo)setFace(r.photo);else if(!P.hasPhoto)setFace('');
+// 上の札には、本人が選んだアイコンを出す（顔写真は、この画面には出さない）
+var iu=window.YumeIcon?YumeIcon.url(P.icon):'';if(r.photo)setFace(r.photo);else if(iu)setFace(iu);else if(!P.hasPhoto)setFace('');$('pface').style.borderRadius=(iu&&!r.photo)?'50%':'';
 if(P.confirmedAt)Yume.store.set(Yume.KEYS.confirmed,String(P.no));
 $('s1').textContent=P.confirmedAt?'確認済み':'まだ';$('s1').className=P.confirmedAt?'done':'todo';
 // 本名がまだ入っていない人には、本名とふりがなの欄を出す（もう入っている人には出さない。本名そのものは、この画面には出さない）
@@ -132,7 +143,14 @@ $('ok').textContent=P.needReal?'この内容で登録する':(P.confirmedAt?'ニ
 // 顔写真は、設定が「入」のときだけ、本人が登録できる。撮らなくても先に進める。登録した写真は、この画面には出さない（見られるのは、運営だけ）
 $('photoCard').className=P.photoOn?'card':'card hide';$('s2').textContent=P.hasPhoto?'登録済み':'まだ（後からでもよい）';$('s2').className=P.hasPhoto?'done':'todo';
 if($('cam').className.indexOf('hide')>=0)$('shoot').textContent=P.hasPhoto?'顔写真を撮り直す':'顔写真を撮る';
-$('toYoyaku').href='yoyaku.html'+((window.YumeKey&&window.YumeKey.hash)||'');plate()}
+$('toYoyaku').href='yoyaku.html'+((window.YumeKey&&window.YumeKey.hash)||'');iconUi();plate()}
+
+// アイコン：選んでから「このアイコンにする」を押すと登録する。登録したアイコンは、運営とメンターの画面と受付に出る
+var IC=null,icPick=null;
+function iconUi(){if(!window.YumeIcon)return;$('iconCard').className='card';var cur=P.icon||'';
+if(!IC)IC=YumeIcon.field($('iconBox'),cur,function(v){icPick=v;$('iconSave').disabled=(v===((P&&P.icon)||''))});else if(icPick===null)IC.set(cur);
+$('iconSave').disabled=(icPick===null||icPick===cur);
+$('s3').textContent=cur?'設定済み':'まだ（なくてもよい）';$('s3').className=cur?'done':'todo'}
 
 // 自分のネームプレートを、紙と同じ並びで描く（91mm×55mm、300dpi相当）
 function rr(g,x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()}
@@ -177,6 +195,7 @@ o.real=rl;o.kana=kn}
 call(o,function(r){if(r&&r.profile&&!r.profile.needReal){$('real').value='';$('kana').value=''}render(r);window.scrollTo({top:0,behavior:'smooth'})})};
 $('shoot').onclick=function(){msg('');$('shoot').className='btn hide';startCam()};
 $('pcancel').onclick=closeCam;
+$('iconSave').onclick=function(){if(icPick===null)return;$('iconSave').disabled=true;call({op:'icon',icon:icPick},function(r){if(r&&r.ok&&r.cls!=='ng')icPick=null;render(r);window.scrollTo({top:0,behavior:'smooth'})})};
 $('flip').onclick=function(){facing=facing==='user'?'environment':'user';startCam()};
 $('snap').onclick=function(){var v=$('v');if(!v.videoWidth)return;var s=Math.min(v.videoWidth,v.videoHeight);var c=document.createElement('canvas');c.width=280;c.height=280;
 c.getContext('2d').drawImage(v,(v.videoWidth-s)/2,(v.videoHeight-s)/2,s,s,0,0,280,280);
