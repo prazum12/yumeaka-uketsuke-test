@@ -269,7 +269,7 @@ var box=el('div','kn-rows');lw.appendChild(box);if(!arr.length){box.appendChild(
 arr.forEach(function(p){var row=el('div','kn-row'+(p.late?' late':''));var av=el('span','ava',p.name.slice(0,1));av.dataset.no=p.no;row.appendChild(av);
 var bd=el('div','kn-rmain');var top=el('div','ctop');top.appendChild(el('span','cname',p.name));if(p.real)top.appendChild(el('span','creal',p.real));
 if(p.adult)top.appendChild(el('span','badge b-adult',p.group==='運営'?'運営':'メンター'));if(p.guest)top.appendChild(el('span','badge b-walk','ゲスト'));else if(p.walkin)top.appendChild(el('span','badge b-walk','飛び入り'));
-if(p.offDraft)top.appendChild(el('span','badge b-walk','控えに入っていない予約'));if(p.late)top.appendChild(el('span','badge b-late','未着'));if(r.me.photoOn&&!p.hasPhoto&&!p.guest)top.appendChild(el('span','badge b-nophoto','写真まだ'));bd.appendChild(top);
+if(p.late)top.appendChild(el('span','badge b-late','未着'));if(r.me.photoOn&&!p.hasPhoto&&!p.guest)top.appendChild(el('span','badge b-nophoto','写真まだ'));bd.appendChild(top);
 bd.appendChild(el('div','csub','No. '+p.no+(p.time?'　予定 '+p.time:'')));row.appendChild(bd);
 var tm=el('div','kn-rtime');if(g[0]==='yet'){tm.appendChild(el('b','',p.arr||'—'));tm.appendChild(document.createTextNode('到着予定'))}else if(g[0]==='here'){tm.appendChild(el('b','',p.at||''));tm.appendChild(document.createTextNode('到着'))}else{tm.appendChild(el('b','',(p.at||'')+'〜'+(p.out||'')));tm.appendChild(document.createTextNode('いた時間'))}row.appendChild(tm);box.appendChild(row)})});
 if(P||ICONS)faces()}
