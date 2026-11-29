@@ -13,8 +13,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700;900&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="ui.css?v=31">
-<script src="yume.js?v=1"></script>
-<script src="log.js?v=11"></script>
+<script src="yume.js?v=2"></script>
+<script src="log.js?v=12"></script>
 <script src="cover.js?v=5"></script>
 <script src="icon.js?v=2"></script>
 <style>
@@ -120,7 +120,7 @@ var API=Yume.API.page;
 var $=Yume.$;
 var key=(window.YumeKey&&window.YumeKey.key)||'';
 var busy=false,P=null,facing='user',stream=null,shot='',camTry=0;
-function msg(t,c){var m=$('msg');m.textContent=t||'';m.className='note '+(c||'ng')+(t?'':' hide')}
+function msg(t,c){Yume.note('msg',t,c)}
 function call(o,done){if(busy)return;busy=true;Yume.busy(true);o.token=key;
 Yume.post(API,o).then(function(r){busy=false;Yume.busy(false);$('load').className='loading hide';done(r)})
 .catch(function(){busy=false;Yume.busy(false);$('load').className='loading hide';$('psave').disabled=false;$('iconSave').disabled=(icPick===null);msg('通信に失敗しました。もう一度試してください。','ng')})}

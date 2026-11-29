@@ -39,6 +39,8 @@ function dayText(d){var p=String(d||'').split('-');if(p.length<3)return '';var w
 // '13:30' → 810（分）、810 → '13:30'
 function toMin(t){var p=String(t||'').split(':');return p[0]*60+ +p[1]}
 function toHM(m){return ('0'+Math.floor(m/60)).slice(-2)+':'+('0'+m%60).slice(-2)}
+// 知らせの欄（class が note の要素）に文を出す。c：ok・ng・warn・out（なければ ng）。文が空なら隠す
+function note(id,t,c){var m=$(id);m.textContent=t||'';m.className='note '+(c||'ng')+(t?'':' hide')}
 // 通信のあいだ、画面に「待っている」印をつける
 function busy(on){document.body.classList[on?'add':'remove']('busy')}
 
@@ -48,5 +50,5 @@ function myPage(){
   var here=/my\.html/.test(location.pathname)?'my':'yoyaku';
   return {key:token(),hash:'',out:function(){store.del(KEYS.login,KEYS.staff);location.replace('login.html?next='+here)}}}
 
-window.Yume={API:API,KEYS:KEYS,$:$,el:el,post:post,store:store,token:token,WD:WD,jst:jst,today:today,dayText:dayText,toMin:toMin,toHM:toHM,busy:busy,myPage:myPage};
+window.Yume={API:API,KEYS:KEYS,$:$,el:el,post:post,store:store,token:token,WD:WD,jst:jst,today:today,dayText:dayText,toMin:toMin,toHM:toHM,busy:busy,note:note,myPage:myPage};
 })();

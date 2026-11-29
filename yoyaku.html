@@ -13,8 +13,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700;900&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="ui.css?v=31">
-<script src="yume.js?v=1"></script>
-<script src="log.js?v=11"></script>
+<script src="yume.js?v=2"></script>
+<script src="log.js?v=12"></script>
 <script src="cover.js?v=5"></script>
 <style>
 body{padding-bottom:24px}
@@ -103,7 +103,7 @@ var $=Yume.$;
 var key=(window.YumeKey&&window.YumeKey.key)||'';
 var busy=false;
 var el=Yume.el;
-function msg(t,c){var m=$('msg');m.textContent=t||'';m.className='note '+(c||'ng')+(t?'':' hide')}
+function msg(t,c){Yume.note('msg',t,c)}
 var toMin=Yume.toMin,toHM=Yume.toHM;
 function busyOn(v){busy=v;Yume.busy(v);Array.prototype.forEach.call(document.querySelectorAll('#days button'),function(x){x.disabled=v})}
 function call(o){if(busy)return;busyOn(true);o.token=key;
@@ -198,7 +198,7 @@ b.appendChild(el('div','meta open','開館時間 '+d.open+'〜'+d.close));
 b.appendChild(el('div','meta','開館時間内であれば、出入りは自由です。'));
 // 席の説明と、時間帯ごとの空きぐあい（同じ空きぐあいが続く時間帯は、まとめて出す）
 b.appendChild(el('div','meta','席は1階に10人分です。2階を開ける日は、合計20人まで入れます。'+(d.floor2==='undecided'?'2階を開けるかは、まだ決まっていません。':'')));
-if(d.slots&&d.slots.length){var sl=el('div','slots'),gi=0;while(gi<d.slots.length){var gj=gi;while(gj+1<d.slots.length&&d.slots[gj+1].s===d.slots[gi].s)gj++;var st2=d.slots[gi].s;sl.appendChild(el('span','slot '+(st2==='満席'?'s-full':(st2==='残りわずか'||st2==='残りわずか')?'s-few':'s-free'),d.slots[gi].t+'〜'+(gj+1<d.slots.length?d.slots[gj+1].t:d.close)+'　'+st2));gi=gj+1}b.appendChild(sl)}
+if(d.slots&&d.slots.length){var sl=el('div','slots'),gi=0;while(gi<d.slots.length){var gj=gi;while(gj+1<d.slots.length&&d.slots[gj+1].s===d.slots[gi].s)gj++;var st2=d.slots[gi].s;sl.appendChild(el('span','slot '+(st2==='満席'?'s-full':st2==='残りわずか'?'s-few':'s-free'),d.slots[gi].t+'〜'+(gj+1<d.slots.length?d.slots[gj+1].t:d.close)+'　'+st2));gi=gj+1}b.appendChild(sl)}
 var lo=toMin(d.open),hi=toMin(d.close);
 if(!held){
 // まだ予約していない日：ボタンは「予約する」1つ。開館時間のまるごとで予約が入る。時刻を直すのは、予約したあと

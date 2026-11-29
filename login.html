@@ -13,8 +13,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700;900&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="ui.css?v=31">
-<script src="yume.js?v=1"></script>
-<script src="log.js?v=11"></script>
+<script src="yume.js?v=2"></script>
+<script src="log.js?v=12"></script>
 <style>
 body{padding-bottom:24px}
 #code{letter-spacing:.12em;text-transform:uppercase;font-weight:700}
@@ -138,7 +138,7 @@ function load(){return Yume.store.get(STORE)}
 // 新しくログインしたら、前の人の役割の覚えは消す
 function save(o){Yume.store.del(Yume.KEYS.staff);return Yume.store.set(STORE,o)}
 function clear(){Yume.store.del(STORE,Yume.KEYS.staff)}
-function msg(t,c){var m=$('msg');m.textContent=t||'';m.className='note '+(c||'ng')+(t?'':' hide')}
+function msg(t,c){Yume.note('msg',t,c)}
 function post(o){return Yume.post(API,o)}
 function lock(on){busy=on;Yume.busy(on);$('go').disabled=on;$('invGo').disabled=on;$('passkey').disabled=on;$('pkAdd').disabled=on}
 function anyOn(){return !!(PV.google||PV.discord||PV.passkey)}
