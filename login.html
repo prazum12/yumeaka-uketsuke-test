@@ -14,14 +14,17 @@
 <link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700;900&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="ui.css?v=31">
 <script src="yume.js?v=1"></script>
-<script src="log.js?v=9"></script>
+<script src="log.js?v=10"></script>
 <style>
 body{padding-bottom:24px}
 #code{letter-spacing:.12em;text-transform:uppercase;font-weight:700}
-/* 面の中の区切り：入り方ごとに、細い線で分ける */
-#formCard>div:not(.hide)~div{margin-top:20px;padding-top:18px;border-top:1px solid var(--line)}
+/* ログインの面：ふだんの入り方は2つ（Discordとパスキー）。ボタンを並べ、その下に小さな入口（招待リンクを開けないとき）を置く */
+#formTxt{margin-top:0}
+#ways .btn{margin-top:12px}
+#codeSec{margin-top:18px;padding-top:12px;border-top:1px solid var(--line)}
+#codeSec.solo{margin-top:0;padding-top:0;border-top:0}
+#codeDet:not(.fixed)>summary{font-size:13px;color:var(--ink-2)}
 .or{margin:20px 0 0;padding-top:16px;border-top:1px solid var(--line);font-size:13px;font-weight:700;color:var(--ink-2)}
-#oauthSec .or{margin-top:0;padding-top:0;border-top:0}
 #out{margin-top:22px}
 #linkBox .foot,#pkBox .foot{margin-top:10px}
 #inCard .note{margin:12px 0 4px}
@@ -57,31 +60,26 @@ body{padding-bottom:24px}
 </div>
 
 <div class="card hide" id="formCard">
+  <!-- ふだん見せる入り方は、Discordとパスキーの2つだけ。登録コードは、招待リンクを開けない人のための小さな入口（たたんだ所）に置く -->
+  <p class="txt" id="formTxt"></p>
+  <div id="ways">
+    <button id="discord" class="btn hide" disabled>Discordでログイン</button>
+    <button id="passkey" class="btn quiet hide" type="button">パスキーでログイン</button>
+    <button id="google" class="btn quiet hide" disabled>Googleでログイン</button>
+  </div>
+  <details class="fold hide" id="pkHelp">
+    <summary>パスキーを初めて使う人へ</summary>
+    <p class="txt">パスキーは、端末の顔認証・指紋認証・画面ロックの暗証番号で入る仕組みです。覚えるものはありません。初めて使うときは、先に登録が要ります。</p>
+    <p class="txt">Discordを使わない人は、運営から届いた招待リンクを開いて登録します。Discordを使っている人は、Discordで入ったあとに、この画面で登録できます。</p>
+  </details>
   <div id="codeSec">
-    <details id="codeDet" class="fold fixed" open>
-      <summary id="codeH">登録コードで入る</summary>
+    <details id="codeDet" class="fold">
+      <summary id="codeH">招待リンクを開けないとき</summary>
       <p class="txt" id="codeTxt"></p>
       <label for="code">登録コード（8文字）</label>
       <input id="code" autocomplete="off" autocapitalize="characters" placeholder="XXXX-XXXX" maxlength="12">
-      <button id="go" class="btn">ログインする</button>
+      <button id="go" class="btn quiet">ログインする</button>
     </details>
-  </div>
-  <div id="pkSec" class="hide">
-    <h2>パスキーでログイン</h2>
-    <p class="txt">この端末に登録したパスキーを、顔認証・指紋認証・端末の暗証番号のいずれかで確認してログインします。</p>
-    <button id="passkey" class="btn" type="button">パスキーでログイン</button>
-    <details class="fold">
-      <summary>パスキーを初めて使う人へ</summary>
-      <p class="txt">Discordを使わない人は、この方法で入ります。Discordを使っている人も、使えます。</p>
-      <p class="txt">初めて使う人は、先に登録が要ります。Discordを使わない人は、運営から届いた招待リンクを開いて登録します。Discordを使っている人は、Discordで入ったあとに、この画面を開くと登録できます。</p>
-    </details>
-  </div>
-  <div id="oauthSec" class="hide">
-    <h2 id="oauthH" class="hide">DiscordかGoogleでログイン</h2>
-    <p class="txt hide" id="oauthTxt"></p>
-    <div class="or" id="oauthOr">他の方法</div>
-    <button id="discord" class="btn quiet hide" disabled>Discordでログイン</button>
-    <button id="google" class="btn quiet hide" disabled>Googleでログイン</button>
   </div>
   <small class="foot" id="formFoot"></small>
 </div>
@@ -106,7 +104,7 @@ body{padding-bottom:24px}
     <small class="foot">連携しておくと、機種変更したときやログインが切れたときに、自分でログインし直せます。自分のアカウントだけを連携してください。</small>
   </div>
   <button id="out" class="btn quiet">ログアウトする</button>
-  <small class="foot">自分のものではない端末では、使い終わったらログアウトしてください。</small>
+  <small class="foot" id="inFoot">自分のものではない端末では、使い終わったらログアウトしてください。</small>
 </div>
 <small class="foot" style="text-align:center"><a href="tsukaikata.html">使い方を見る</a>　<a href="privacy.html">プライバシーポリシー</a>　<a href="kiyaku.html">利用規約</a></small>
 </main>
@@ -123,7 +121,7 @@ var next=okNext(qs.get('next')||'');
 var destOf=function(n){return n==='kanri'?'kanri.html':n==='my'?'my.html':'yoyaku.html'};
 // PV：使える方法、LK：使えるようになっている方法（結びつけたもの、名簿にあるもの）、RS：名簿で決まっている方法（本人は外せない）、TEMP：招待（登録コード）での一時的なログインか、EXP：ログインの期限
 // PK：自分のパスキー（数と、端末の名前）。PKC：受け口からもらっておいた合図（get＝ログイン用、reg＝登録用）
-var busy=false,PV={},LK={},RS={},PK={n:0,list:[]},PKC={get:null,reg:null},TEMP=false,EXP='',arm='',armPk=false;
+var busy=false,PV={},LK={},RS={},PK={n:0,list:[]},PKC={get:null,reg:null},TEMP=false,EXP='',arm='',armPk=false,MAXL=0;
 // このブラウザでパスキーが使えるか
 var PKOK=!!(window.PublicKeyCredential&&navigator.credentials&&navigator.credentials.create&&navigator.credentials.get);
 var NOPK='このブラウザは、パスキーに対応していません。\nSafariやChromeなど、普段使っているブラウザで開き直してください。';
@@ -146,24 +144,21 @@ function lock(on){busy=on;Yume.busy(on);$('go').disabled=on;$('invGo').disabled=
 function anyOn(){return !!(PV.google||PV.discord||PV.passkey)}
 function anyO(){return !!(PV.google||PV.discord)}
 function when(x){var m=/^\d{4}-(\d\d)-(\d\d) (\d\d):(\d\d)/.exec(String(x||''));return m?(+m[1])+'月'+(+m[2])+'日 '+m[3]+':'+m[4]:''}
-// ログインの画面のならび。GoogleかDiscordが使えるときは、それを上に出し、登録コードは「招待リンクを開けない人」のものとして下に出す。
-// どちらも準備中のあいだは、これまでどおり、登録コードを上に出す
-function providers(p){PV=p||{};var any=anyOn(),ao=anyO();
-// おすすめは、Discordでのログイン。Discordが使えるときは、Discordのボタンを目立たせて、見出しの横に「おすすめ」の札を出す。Googleはひかえめに出す
-['google','discord'].forEach(function(k){var on=!!PV[k];$(k).disabled=!on;$(k).className=((on&&(k==='discord'||!PV.discord))?'btn':'btn quiet')+(on?'':' hide');$(k).textContent=LABEL[k]+'でログイン'});
-// ならび：DiscordやGoogle（使えるとき）→ パスキー（使えるとき）→ 登録コード。使えない方法は、ボタンも見出しも出さない
-var f=$('formCard'),ft=$('formFoot');['oauthSec','pkSec','codeSec'].forEach(function(i){f.insertBefore($(i),ft)});
-$('oauthSec').className=ao?'':'hide';$('oauthH').textContent=((PV.discord&&PV.google)?'DiscordかGoogle':PV.discord?'Discord':'Google')+'でログイン';
-if(PV.discord){var rc=document.createElement('span');rc.className='tag reco';rc.textContent='おすすめ';$('oauthH').appendChild(rc)}
-$('pkSec').className=PV.passkey?'':'hide';$('passkey').className=PV.discord?'btn quiet':'btn';
-$('oauthH').className=ao?'':'hide';$('oauthTxt').className=ao?'txt':'txt hide';$('oauthOr').className=ao?'or hide':'or';
-$('go').className=any?'btn quiet':'btn';
-// 登録コードの欄：他の入り方があるときは、たたんでおく（開けば使える）。登録コードだけのときは、開いたままにする
+// ログインの画面のならび。ふだん見せるのは、Discordとパスキーの2つ（使えるものだけ）。Googleは、設定が「入」のときだけ、ひかえめに出す。
+// 登録コードは、招待リンクを開けない人のための小さな入口（たたんだ所）に置く。どの方法も準備中のあいだだけ、登録コードの欄を開いたまま、主役として出す
+function providers(p){PV=p||{};var any=anyOn();
+$('discord').className='btn'+(PV.discord?'':' hide');$('discord').disabled=!PV.discord;$('discord').textContent='Discordでログイン';
+$('passkey').className=(PV.discord?'btn quiet':'btn')+(PV.passkey?'':' hide');
+$('google').className='btn quiet'+(PV.google?'':' hide');$('google').disabled=!PV.google;$('google').textContent='Googleでログイン';
+$('pkHelp').className='fold'+(PV.passkey?'':' hide');
+$('formTxt').className=any?'txt':'txt hide';
+$('formTxt').textContent=(PV.discord&&PV.passkey)?'Discordを使っている人は「Discordでログイン」、使っていない人は「パスキーでログイン」で入ります。':PV.discord?'「Discordでログイン」で入ります。':PV.passkey?'「パスキーでログイン」で入ります。':'';
+// 登録コードの欄：ほかの入り方があるときは、小さくたたんでおく（開けば使える）。登録コードだけのときは、開いたままにする
 var cd=$('codeDet');cd.className=any?'fold':'fold fixed';if(!any)cd.open=true;else if(!cd.dataset.set){cd.open=false}cd.dataset.set='1';$('codeH').tabIndex=any?0:-1;
-$('oauthTxt').textContent=(PV.discord?'Discordを使っている人は、Discordでのログインがおすすめです。運営が名簿に登録した自分のアカウントで入れます。':'')+(PV.google?'Googleは、以前に連携した自分のアカウントで入れます。':'');
-$('codeH').textContent=any?'招待リンクを開けないときは、登録コードを入れる':'登録コードで入る';
-$('codeTxt').textContent=any?'運営から招待リンクを受け取った人は、リンクを開くだけで始められます。リンクを開けないときは、一緒に届いた登録コード（8文字）を、ここに入れてください。使えるのは1回だけです。':'運営から受け取った、あなた専用の登録コードを入れてください。使えるのは1回だけで、そのあとは、この端末にログインしたままになります。';
-$('formFoot').textContent=any?((PV.discord?'初めての人で、Discordを使っている人は、「Discordでログイン」を押してください。':'')+'どの方法でも入れないとき'+(PV.discord?'や、Discordを使わないとき':'')+'は、運営に伝えてください。招待リンクを出します。'):'登録コードがない人、なくした人、機種を変えた人は、運営に伝えてください。新しいコードを出します。';
+$('codeSec').className=any?'':'solo';$('go').className=any?'btn quiet':'btn';
+$('codeH').textContent=any?'招待リンクを開けないとき':'登録コードで入る';
+$('codeTxt').textContent=any?'運営から届いた招待リンクを開けないときは、いっしょに届いた登録コード（8文字）を、ここに入れてください。使えるのは1回だけです。':'運営から受け取った、あなた専用の登録コードを入れてください。使えるのは1回だけで、そのあとは、この端末にログインしたままになります。';
+$('formFoot').textContent='入れなくなったとき（機種を変えた、端末をなくした、パスキーを消した など）は、運営に伝えてください。運営が、もう一度入れるようにします。';
 links()}
 // ログイン中の人に出す、結びつけのボタン。使える方法と、もう結びつけてある方法だけを出す。
 // 招待（登録コード）での一時的なログインのあいだは、これが主役（結びつけるか、自分のアカウントを確かめると、ふつうのログインに変わる）。
@@ -189,10 +184,12 @@ var a=$('pkAdd');a.className=(TEMP&&!PK.n)?'btn':'btn quiet';a.textContent=PK.n?
 var d=$('pkDel');d.className=(PK.n&&!TEMP)?'btn quiet':'btn quiet hide';d.textContent=armPk?'もう一度押すと、登録してあるパスキーをすべて消します':'登録してあるパスキーを、すべて消す'}
 function pkErr(e,reg){var n=e&&e.name;if(n==='NotAllowedError'||n==='AbortError')return reg?'パスキーの登録を中止しました。もう一度試す場合は、ボタンを押し直してください。':'パスキーで確認できませんでした。\nこの端末にパスキーを登録していない人は、先に登録が要ります。Discordを使わない人は、運営から届いた招待リンクを開いてください。Discordを使っている人は、「Discordでログイン」で入ったあとに、この画面で登録できます。';if(n==='InvalidStateError')return 'この端末には、もうパスキーが登録されています。';if(n==='NotSupportedError')return 'この端末は、パスキーに対応していません。';if(n==='SecurityError')return 'このページでは、パスキーを使えません。';return reg?'パスキーを登録できませんでした。もう一度試してください。':'パスキーで確認できませんでした。もう一度試してください。'}
 function showForm(){$('load').className='loading hide';$('invCard').className='card hide';$('inCard').className='card hide';$('formCard').className='card'}
-function showIn(me){$('load').className='loading hide';$('invCard').className='card hide';$('formCard').className='card hide';$('inCard').className='card';$('inWho').textContent=me.name+' さん（No. '+me.no+'）として、ログインしています。';$('toYoyaku').href=destOf(next);$('toKanri').className=(next!=='kanri'&&(me.role==='運営'||me.role==='メンター'))?'btn quiet':'btn quiet hide';links()}
+function showIn(me){$('load').className='loading hide';$('invCard').className='card hide';$('formCard').className='card hide';$('inCard').className='card';$('inWho').textContent=me.name+' さん（No. '+me.no+'）として、ログインしています。';$('toYoyaku').href=destOf(next);$('toKanri').className=(next!=='kanri'&&(me.role==='運営'||me.role==='メンター'))?'btn quiet':'btn quiet hide';
+// 同時にログインしたままにできる端末の数（受け口が決めた数）。ログアウトは、この端末のログインだけを終える
+$('inFoot').textContent=(MAXL>1?'同時にログインしたままにできるのは、スマホとパソコンなど'+MAXL+'台までです。'+(MAXL+1)+'台目で入ると、いちばん前に入った端末のログインが終わります。\n':'')+'「ログアウトする」は、この端末のログインだけを終えます。自分のものではない端末では、使い終わったらログアウトしてください。';links()}
 // ふだんの始まり。note があれば、画面を出したあとに、その知らせを出す
 function boot(note){var L=load();var say=function(){if(note)msg(note.t,note.c)};
-if(L&&L.token){post({op:'who',token:L.token}).then(function(r){if(r&&r.ok){L.no=r.me.no;L.name=r.me.name;L.role=r.me.role;L.exp=r.exp||L.exp;save(L);LK=r.linked||{};RS=r.roster||{};PK=r.pk||{n:0,list:[]};keep('reg',r.pkReg);TEMP=!!r.temp;EXP=r.exp||'';providers(r.providers);if(next&&!note&&!TEMP){location.replace(destOf(next));return}showIn(r.me);say()}else{clear();LK={};RS={};PK={n:0,list:[]};TEMP=false;keep('get',r&&r.pkGet);providers(r&&r.providers);showForm();msg('ログインが切れています。もう一度ログインしてください。','warn')}}).catch(function(){providers(PV);showForm();msg('通信に失敗しました。もう一度試してください。','ng')})}
+if(L&&L.token){post({op:'who',token:L.token}).then(function(r){if(r&&r.ok){L.no=r.me.no;L.name=r.me.name;L.role=r.me.role;L.exp=r.exp||L.exp;save(L);LK=r.linked||{};RS=r.roster||{};PK=r.pk||{n:0,list:[]};keep('reg',r.pkReg);TEMP=!!r.temp;EXP=r.exp||'';MAXL=+r.maxLogins||0;providers(r.providers);if(next&&!note&&!TEMP){location.replace(destOf(next));return}showIn(r.me);say()}else{clear();LK={};RS={};PK={n:0,list:[]};TEMP=false;keep('get',r&&r.pkGet);providers(r&&r.providers);showForm();msg('ログインが切れています。もう一度ログインしてください。','warn')}}).catch(function(){providers(PV);showForm();msg('通信に失敗しました。もう一度試してください。','ng')})}
 else{LK={};RS={};PK={n:0,list:[]};TEMP=false;post({op:'config'}).then(function(r){keep('get',r&&r.pkGet);providers(r&&r.providers);showForm();say()}).catch(function(){providers(PV);showForm();say()})}}
 // GoogleやDiscordの画面へ行く。mode は、login（ログインする）か、link（いまログイン中の人に結びつける）
 // 合図（state）は、この端末で作って覚えておき、戻ってきたときに同じものかを確かめる（他の人が作ったリンクを踏まされても、通さないため）
