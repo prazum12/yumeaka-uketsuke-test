@@ -52,7 +52,7 @@ body{padding-bottom:24px}
 window.YumeKey=(function(){var L=null;try{L=JSON.parse(localStorage.getItem('yumeaka_login_v1')||'null')}catch(e){}
 document.getElementById('tabY').href='yoyaku.html';document.getElementById('tabM').href='my.html';
 var here=/my\.html/.test(location.pathname)?'my':'yoyaku';
-return {key:(L&&L.token)||'',hash:'',out:function(){try{localStorage.removeItem('yumeaka_login_v1')}catch(e){}location.replace('login.html?next='+here)}}})();</script>
+return {key:(L&&L.token)||'',hash:'',out:function(){try{localStorage.removeItem('yumeaka_login_v1');localStorage.removeItem('yumeaka_staff_v1')}catch(e){}location.replace('login.html?next='+here)}}})();</script>
 <div class="loading" id="load"><span class="ring"></span>登録の内容を確かめています</div>
 <div id="msg" class="note hide"></div>
 
@@ -119,7 +119,7 @@ function setFace(src){var f=$('pface');if(src){f.style.backgroundImage='url('+sr
 function render(r){
 if(r.auth===false&&r.login){window.YumeKey.out();return}
 if(!r.ok||!r.profile){$('body').className='hide';msg(r.message||'ログインが必要です。','ng');return}
-P=r.profile;$('body').className='';msg(r.message||'',r.cls||'ok');
+P=r.profile;$('body').className='';if(window.YumeStaff)YumeStaff.set(P.no,P.group);msg(r.message||'',r.cls||'ok');
 var k=P.group==='メンター'?'r-m':P.group==='運営'?'r-s':'';
 $('role').textContent=P.group;$('role').className='role '+k;$('plateIn').className='in '+k;
 $('pname').textContent=P.name;$('pno').textContent='No. '+P.no;
@@ -192,5 +192,6 @@ window.addEventListener('pagehide',stopCam);
 if(!key){window.YumeKey.out()}else call({op:'me'},render);
 })();
 </script>
+<script src="staff.js?v=1"></script>
 </body>
 </html>

@@ -136,8 +136,8 @@ function keep(k,o){PKC[k]=o?{o:o,t:Date.now()}:null}
 // 招待リンク（…login.html#c=登録コード）で開いたとき。コードは、アドレスの # のうしろにあるので、サーバーには送られない。読んだら、すぐにアドレスから消す（履歴や、画面を人に見せたときのため）
 var INV='';(function(){var m=/^#c=([0-9A-Za-z-]{8,12})$/.exec(location.hash||'');if(!m)return;var c=m[1].replace(/[^0-9A-Za-z]/g,'').toUpperCase();if(c.length===8)INV=c;try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}})();
 function load(){try{return JSON.parse(localStorage.getItem(STORE)||'null')}catch(e){return null}}
-function save(o){try{localStorage.setItem(STORE,JSON.stringify(o));return true}catch(e){return false}}
-function clear(){try{localStorage.removeItem(STORE)}catch(e){}}
+function save(o){try{localStorage.removeItem('yumeaka_staff_v1');localStorage.setItem(STORE,JSON.stringify(o));return true}catch(e){return false}}
+function clear(){try{localStorage.removeItem(STORE);localStorage.removeItem('yumeaka_staff_v1')}catch(e){}}
 function msg(t,c){var m=$('msg');m.textContent=t||'';m.className='note '+(c||'ng')+(t?'':' hide')}
 function post(o){var b=new URLSearchParams();for(var k in o)b.set(k,o[k]);return fetch(API,{method:'POST',body:b}).then(function(x){return x.json()})}
 function lock(on){busy=on;document.body.classList[on?'add':'remove']('busy');$('go').disabled=on;$('invGo').disabled=on;$('passkey').disabled=on;$('pkAdd').disabled=on}

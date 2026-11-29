@@ -87,7 +87,7 @@ body{padding-bottom:24px}
 window.YumeKey=(function(){var L=null;try{L=JSON.parse(localStorage.getItem('yumeaka_login_v1')||'null')}catch(e){}
 document.getElementById('tabY').href='yoyaku.html';document.getElementById('tabM').href='my.html';
 var here=/my\.html/.test(location.pathname)?'my':'yoyaku';
-return {key:(L&&L.token)||'',hash:'',out:function(){try{localStorage.removeItem('yumeaka_login_v1')}catch(e){}location.replace('login.html?next='+here)}}})();</script>
+return {key:(L&&L.token)||'',hash:'',out:function(){try{localStorage.removeItem('yumeaka_login_v1');localStorage.removeItem('yumeaka_staff_v1')}catch(e){}location.replace('login.html?next='+here)}}})();</script>
 <p class="hello" id="who"></p>
 <div class="loading" id="load"><span class="ring"></span>予約のようすを確かめています</div>
 <div id="msg" class="note hide"></div>
@@ -143,8 +143,8 @@ var OPEN={},DRAFT={};
 // 本人の確認がまだの人に、はじめにすることを知らせる。確認が済んだ人は、この端末に印を残して、次からは問い合わせない
 var CK='yumeaka_confirmed_v1',ckDone=false;
 function checkConfirm(no){if(ckDone)return;ckDone=true;var ok='';try{ok=localStorage.getItem(CK)||''}catch(e){}
-if(ok===String(no))return;var b=new URLSearchParams();b.set('op','me');b.set('token',key);
-fetch(API,{method:'POST',body:b}).then(function(x){return x.json()}).then(function(m){if(!m||!m.ok||!m.profile)return;
+if(ok===String(no)&&!(window.YumeStaff&&YumeStaff.need(no)))return;var b=new URLSearchParams();b.set('op','me');b.set('token',key);
+fetch(API,{method:'POST',body:b}).then(function(x){return x.json()}).then(function(m){if(!m||!m.ok||!m.profile)return;if(window.YumeStaff)YumeStaff.set(m.profile.no,m.profile.group);
 if(m.profile.confirmedAt){try{localStorage.setItem(CK,String(no))}catch(e){}return}
 var t=$('todo');t.textContent='';t.appendChild(el('div','lechead','はじめにすること'));
 t.appendChild(el('p','txt','「ネームプレート・登録」のページで、ニックネームと本名を登録してください。1回だけで済みます。顔写真も、そこで登録できます（あとでもかまいません）。'));
@@ -262,5 +262,6 @@ fetch(API,{method:'POST',body:b}).then(function(x){return x.json()}).then(functi
 if(!key){window.YumeKey.out()}else call({op:'view'});
 })();
 </script>
+<script src="staff.js?v=1"></script>
 </body>
 </html>

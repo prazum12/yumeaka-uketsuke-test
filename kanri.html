@@ -226,7 +226,7 @@ function tile(key,label,n,cls,cur,on){var b=el('button','tile '+cls+(cur===key?'
 function head(parent,title,btns){var h=el('div','kn-head');h.appendChild(el('h2','',title));(btns||[]).forEach(function(b){if(b)h.appendChild(b)});parent.appendChild(h);return h}
 function btn(cls,label,fn){var b=el('button',cls,label);b.type='button';if(fn)b.onclick=fn;return b}
 // ---- 画面を描く ----
-function render(r){R=r;LAST=Date.now();$('load').className='loading hide';setTimeout(function(){CV.asking=false;if(YumeCover.need())CV.fetch()},0);setTimeout(function(){if(!r.me.photoOn)return;if(P)faces();else loadFaces()},0);
+function render(r){R=r;LAST=Date.now();if(window.YumeStaff&&!r.me.device&&me.token)YumeStaff.set('',r.me.isAdmin?'運営':'メンター');$('load').className='loading hide';setTimeout(function(){CV.asking=false;if(YumeCover.need())CV.fetch()},0);setTimeout(function(){if(!r.me.photoOn)return;if(P)faces();else loadFaces()},0);
 $('who').textContent=r.me.name+' さん'+(r.me.device?'の端末':'')+(r.me.isAdmin?'':'（メンター用の表示）');
 $('nav').className='kn-tabs';$('bar').className='kn-bar';$('foot').className='';$('sheet').href=r.sheetUrl;$('stamp').textContent=r.hm?r.hm+' の内容':'';
 $('tDevices').className=(r.spares||r.devices)?'':'hide';if(TAB==='devices'&&!(r.spares||r.devices))TAB='days';
@@ -415,5 +415,6 @@ document.addEventListener('visibilitychange',function(){if(R&&document.visibilit
 if(!me||(!me.token&&(!me.device||!me.key))){location.replace('login.html?next=kanri')}else{fitBand();showTab(TAB,true);$('nav').className='kn-tabs hide';load()}
 })();
 </script>
+<script src="staff.js?v=1"></script>
 </body>
 </html>

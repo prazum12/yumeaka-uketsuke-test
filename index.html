@@ -51,7 +51,7 @@
 <section id="reg" class="hide">
   <div class="card">
     <h2>この端末を受付用に登録します</h2>
-    <p class="txt">運営画面の「受付の端末」で「受付の端末の登録コードを出す」を押すと、登録コードが出ます。運営画面には、ログインして入ります。</p>
+    <p class="txt">運営画面の「端末」タブで「登録コードを出す」を押すと、登録コードが出ます。運営画面には、ログインして入ります。</p>
     <label for="code">登録コード</label>
     <input id="code" autocomplete="off" autocapitalize="characters" placeholder="XXXX-XXXX">
     <button id="regbtn" class="btn">登録する</button>
@@ -284,5 +284,6 @@ postTo(KANRI,{op:'forget',device:old.device,key:old.key}).then(fin).catch(fin)};
 if(me&&me.device&&me.key)openApp();else openReg();
 })();
 </script>
+<script src="staff.js?v=1"></script>
 </body>
 </html>
