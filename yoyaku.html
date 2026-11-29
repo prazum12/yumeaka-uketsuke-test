@@ -143,7 +143,7 @@ function checkConfirm(no){if(ckDone)return;ckDone=true;var ok=Yume.store.text(CK
 if(ok===String(no)&&!(window.YumeStaff&&YumeStaff.need(no)))return;Yume.post(API,{op:'me',token:key}).then(function(m){if(!m||!m.ok||!m.profile)return;if(window.YumeStaff)YumeStaff.set(m.profile.no,m.profile.group);
 if(m.profile.confirmedAt){Yume.store.set(CK,String(no));return}
 var t=$('todo');t.textContent='';t.appendChild(el('div','lechead','最初にすること'));
-t.appendChild(el('p','txt','「ネームプレート・登録」で、ニックネームと本名を登録してください（最初の1回だけです）。顔写真も同じページで登録できます（後からでも構いません）。'));
+t.appendChild(el('p','txt','「ネームプレート・登録」で、ニックネームと本名を登録してください（最初の1回だけです）。'+(m.profile.photoOn?'顔写真も同じページで登録できます（後からでも構いません）。':'')));
 var a=el('a','btn','登録内容を確認する');a.href='my.html';a.style.textAlign='center';a.style.textDecoration='none';t.appendChild(a);t.className='card'}).catch(function(){})}
 function render(r){
 $('load').className='loading hide';
