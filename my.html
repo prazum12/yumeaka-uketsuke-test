@@ -1,227 +1,26 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<!-- このページが読み込んでよいものの指定。外部のプログラムは読み込まず、通信先はn8nの受け口だけにする -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src https://yasuulab-n8n.xvps.jp; base-uri 'none'; form-action 'none'; object-src 'none'">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="robots" content="noindex,nofollow">
-<meta name="referrer" content="no-referrer">
-<meta name="theme-color" content="#16213e">
-<title>夢アカ マイページ（検証用）</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700;900&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="ui.css?v=31">
-<script src="yume.js?v=2"></script>
-<script src="log.js?v=12"></script>
-<script src="cover.js?v=5"></script>
-<script src="icon.js?v=2"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="color-scheme" content="light only">
+<title>この画面は終わりました｜予約・受付の仕組み</title>
 <style>
-body{padding-bottom:24px}
-/* ネームプレートと同じ並び：紺の帯、色の線、大きなニックネーム、番号 */
-.plate{background:var(--paper);border-radius:var(--r);overflow:hidden;border:1px solid var(--line);margin:14px 0}
-.realbox{border:1px solid var(--line);border-radius:var(--r-s);padding:10px 12px;margin:12px 0 4px;background:var(--bg)}
-.realbox span{display:block;font-size:12.5px;color:var(--ink-2)}
-.realbox b{display:block;font-size:18px;font-weight:700;line-height:1.5}
-.realbox small{display:block;font-size:12.5px;color:var(--ink-2)}
-.plate .top{background:var(--navy);color:#fff;padding:8px 14px;display:flex;align-items:center;justify-content:space-between;gap:8px;font-family:var(--plate);font-weight:700;letter-spacing:.02em;font-size:12.5px;line-height:1.5}
-.plate .role{font-size:12px;letter-spacing:0;padding:1px 10px;border-radius:999px;background:var(--member)}
-.plate .role.r-m{background:#b85f06}.plate .role.r-s{background:#6a3fc4}
-.plate .in{display:flex;gap:14px;align-items:center;padding:16px;border-left:6px solid var(--member)}
-.plate .in.r-m{border-left-color:#e8730c}.plate .in.r-s{border-left-color:#6a3fc4}
-.plate .nm{font-family:var(--plate);font-weight:900;font-size:30px;line-height:1.2;word-break:break-all}
-.plate .no{display:inline-block;margin-top:8px;font-family:var(--plate);font-weight:900;font-size:16px;line-height:1.5;border:2px solid currentColor;border-radius:8px;padding:0 10px;color:var(--member)}
-.plate .in.r-m .no{color:#b85f06}.plate .in.r-s .no{color:#6a3fc4}
-.pface{width:96px;height:96px;border-radius:var(--r);background:var(--bg) center/cover no-repeat;flex:none;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:40px;color:var(--ink-2)}
-.step{display:flex;align-items:center;gap:10px;margin:0 0 6px}
-.done,.todo{margin-left:auto;font-weight:700;font-size:12px;line-height:1.7;border-radius:999px;padding:1px 10px;white-space:nowrap}
-.done{color:var(--here-ink);background:var(--here-bg)}
-.todo{color:var(--yet-ink);background:var(--yet-bg)}
-.cam{position:relative;border-radius:var(--r);overflow:hidden;background:#0d1326;aspect-ratio:1/1;max-width:360px;margin:12px auto 0}
-.cam video,.cam img{width:100%;height:100%;object-fit:cover;display:block}
-.cam .hint{position:absolute;left:10px;right:10px;bottom:10px;text-align:center;color:#fff;font-weight:700;font-size:14px;text-shadow:0 1px 4px #000}
-.cam .shutter{bottom:38px}
+  body{margin:0;background:#fff;color:#1b2a33;font-family:"Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,sans-serif;font-size:17px;line-height:1.8}
+  main{max-width:560px;margin:0 auto;padding:56px 24px}
+  .org{color:#0e7fa3;font-weight:700;font-size:15px;margin:0}
+  h1{font-size:26px;line-height:1.4;margin:6px 0 24px}
+  p{margin:0 0 12px}
 </style>
 </head>
 <body>
-<header class="band"><div class="band-in">
-  <div class="mark">横須賀プログラミング"夢"アカデミー</div>
-  <div class="band-title">マイページ<small>検証用</small></div>
-</div></header>
 <main>
-<nav class="mytabs" aria-label="マイページの中の移動"><a id="tabY" class="">予約・講座</a><a id="tabM" class="on">ネームプレート・登録</a></nav>
-<script>/* ログインの鍵：この端末の中の保管場所から読む。アドレスには載せない。ないときは、ログインの画面へ動く */
-window.YumeKey=Yume.myPage();</script>
-<div class="loading" id="load"><span class="ring"></span>登録内容を確認しています</div>
-<div id="msg" class="note hide"></div>
-
-<div id="body" class="hide">
-  <div class="plate">
-    <div class="top"><span>横須賀プログラミング"夢"アカデミー</span><span class="role" id="role"></span></div>
-    <div class="in" id="plateIn"><div class="pface" id="pface"></div><div><div class="nm" id="pname"></div><div class="no" id="pno"></div></div></div>
-  </div>
-
-  <div class="card">
-    <div class="step"><h2 id="regH">登録内容を確認する</h2><span id="s1"></span></div>
-    <p class="txt">ニックネームはネームプレートに表示される名前です。他の人に見えるのはニックネームだけです。変更したい場合はここで直してください。</p>
-    <label for="name">ニックネーム（12文字まで）</label>
-    <input id="name" maxlength="12" autocomplete="off">
-    <p id="realDone" class="txt hide" style="margin-top:16px">本名とふりがな：登録済み（この画面には表示しません。見られるのは運営だけです。変更したい場合は運営に伝えてください）</p>
-    <div id="realWrap" class="hide">
-      <p class="txt" style="margin-top:16px">本名は運営だけが見られます。他の人の画面には表示されません。</p>
-      <label for="real">本名（姓と名の間にスペース）</label>
-      <input id="real" maxlength="40" autocomplete="name" placeholder="山田 太郎">
-      <label for="kana" style="margin-top:10px">ふりがな（ひらがな）</label>
-      <input id="kana" maxlength="60" autocomplete="off" placeholder="やまだ たろう">
-      <small class="foot">全角スペースは半角に、カタカナのふりがなはひらがなに自動で直します。</small>
-    </div>
-    <button id="ok" class="btn">この内容で確認する</button>
-  </div>
-
-  <div class="card hide" id="iconCard">
-    <div class="step"><h2>アイコンを選ぶ</h2><span id="s3"></span></div>
-    <p class="txt">アイコンは、運営とメンターの画面と受付で、ニックネームの横に出ます。だれなのかを見分けるために使います。自分のネームプレート（このページの下の画像）にも入ります。選ばなくても使えます。</p>
-    <div class="note warn">顔がわかる写真や、本名・学校名が読める画像は、使わないでください。好きな絵や、ものの写真を選んでください。ネームプレートに入るので、ほかのメンバーにも見えます。合わない画像は、運営が外すことがあります。</div>
-    <div class="note ng hide" id="iconOff">運営が、あなたのアイコンを外しました。顔がわかる写真や、本名・学校名が読める画像など、使えない画像だったためです。別のアイコンを選べます（選ばなくても使えます）。わからないときは、運営に聞いてください。</div>
-    <div id="iconBox"></div>
-    <button id="iconSave" class="btn" disabled>このアイコンにする</button>
-  </div>
-
-  <div class="card hide" id="photoCard">
-    <div class="step"><h2>顔写真を登録する</h2><span id="s2"></span></div>
-    <p class="txt" id="ptxt">運営だけが見られる写真で、受付での本人確認に使います。後から登録することも、開館日に受付で運営に撮ってもらうこともできます。</p>
-    <div class="cam hide" id="cam">
-      <video id="v" playsinline muted></video>
-      <img id="shotImg" class="hide" alt="撮影した写真">
-      <div class="hint" id="hint"></div>
-      <div class="shutter" id="shutterWrap"><button class="back" id="pcancel">やめる</button><button class="snap" id="snap" aria-label="撮る"></button><button class="back" id="flip">外側のカメラ</button></div>
-    </div>
-    <div id="confirm" class="two hide"><button id="psave" class="btn">この写真で登録</button><button id="pretry" class="btn quiet">撮り直す</button></div>
-    <button id="shoot" class="btn">顔写真を撮る</button>
-  </div>
-
-  <div class="card" id="plateCard">
-    <div class="step"><h2>自分のネームプレート</h2></div>
-    <p class="txt">紙のネームプレートと同じものです。アイコンを選んでいると、番号の右にアイコンが入ります。紙を忘れた場合は、この画像を受付で見せてください。</p>
-    <img id="plateImg" alt="自分のネームプレート" style="display:block;width:100%;border-radius:12px;border:1px solid var(--line)">
-    <a id="plateSave" class="btn quiet" style="text-align:center;text-decoration:none;margin-top:10px">画像を保存する</a>
-    <small class="foot">保存できないときは、画像を長押しして「写真に追加」や「画像を保存」を選んでください。</small>
-  </div>
-
-  <a class="btn quiet" id="toYoyaku" style="text-align:center;text-decoration:none">予約・講座のページへ</a>
-  <small class="foot">ログインしたままの端末を、他の人に貸さないでください。<a href="login.html">ログインの画面（ログアウトもここから）</a>　<a href="tsukaikata.html">使い方</a></small>
-</div>
+  <p class="org">横須賀プログラミング"夢"アカデミー</p>
+  <h1>この画面は終わりました</h1>
+  <p>予約・受付の仕組みは、新しい画面に移りました。</p>
+  <p>新しい画面は、運営からの案内を見てください。</p>
+  <p>この画面では、ログインも予約もできません。</p>
 </main>
-<script src="qr1m.js?v=1"></script>
-<script>
-(function(){
-var API=Yume.API.page;
-var $=Yume.$;
-var key=(window.YumeKey&&window.YumeKey.key)||'';
-var busy=false,P=null,facing='user',stream=null,shot='',camTry=0;
-function msg(t,c){Yume.note('msg',t,c)}
-function call(o,done){if(busy)return;busy=true;Yume.busy(true);o.token=key;
-Yume.post(API,o).then(function(r){busy=false;Yume.busy(false);$('load').className='loading hide';done(r)})
-.catch(function(){busy=false;Yume.busy(false);$('load').className='loading hide';$('psave').disabled=false;$('iconSave').disabled=(icPick===null);msg('通信に失敗しました。もう一度試してください。','ng')})}
-function setFace(src){var f=$('pface');if(src){f.style.backgroundImage='url('+src+')';f.textContent=''}else{f.style.backgroundImage='';f.textContent=P?P.name.slice(0,1):''}}
-function render(r){
-if(r.auth===false&&r.login){window.YumeKey.out();return}
-if(!r.ok||!r.profile){$('body').className='hide';msg(r.message||'ログインが必要です。','ng');return}
-P=r.profile;$('body').className='';if(window.YumeStaff)YumeStaff.set(P.no,P.group);
-if(!r.message&&P.iconOff&&!P.icon)msg('運営が、あなたのアイコンを外しました。くわしくは、下の「アイコンを選ぶ」を見てください。','warn');else msg(r.message||'',r.cls||'ok');
-var k=P.group==='メンター'?'r-m':P.group==='運営'?'r-s':'';
-$('role').textContent=P.group;$('role').className='role '+k;$('plateIn').className='in '+k;
-$('pname').textContent=P.name;$('pno').textContent='No. '+P.no;
-// 断られたとき（入れ直してもらうとき）は、入れかけのニックネームを消さない
-if(document.activeElement!==$('name')&&r.cls!=='ng')$('name').value=P.name;
-// 上の札には、本人が選んだアイコンを出す（顔写真は、この画面には出さない）
-var iu=window.YumeIcon?YumeIcon.url(P.icon):'';if(r.photo)setFace(r.photo);else if(iu)setFace(iu);else if(!P.hasPhoto)setFace('');$('pface').style.borderRadius=(iu&&!r.photo)?'50%':'';
-if(P.confirmedAt)Yume.store.set(Yume.KEYS.confirmed,String(P.no));
-$('s1').textContent=P.confirmedAt?'確認済み':'まだ';$('s1').className=P.confirmedAt?'done':'todo';
-// 本名がまだ入っていない人には、本名とふりがなの欄を出す（もう入っている人には出さない。本名そのものは、この画面には出さない）
-$('realWrap').className=P.needReal?'':'hide';$('realDone').className=P.needReal?'txt hide':'txt';$('regH').textContent=P.needReal?'最初の登録':'登録内容を確認する';
-$('ok').textContent=P.needReal?'この内容で登録する':(P.confirmedAt?'ニックネームを直して、もう一度確認する':'この内容で確認する');
-// 顔写真は、設定が「入」のときだけ、本人が登録できる。撮らなくても先に進める。登録した写真は、この画面には出さない（見られるのは、運営だけ）
-$('photoCard').className=P.photoOn?'card':'card hide';$('s2').textContent=P.hasPhoto?'登録済み':'まだ（後からでもよい）';$('s2').className=P.hasPhoto?'done':'todo';
-if($('cam').className.indexOf('hide')>=0)$('shoot').textContent=P.hasPhoto?'顔写真を撮り直す':'顔写真を撮る';
-$('toYoyaku').href='yoyaku.html'+((window.YumeKey&&window.YumeKey.hash)||'');iconUi();plate()}
-
-// アイコン：選んでから「このアイコンにする」を押すと登録する。登録したアイコンは、運営とメンターの画面と受付に出る
-var IC=null,icPick=null;
-function iconUi(){if(!window.YumeIcon)return;$('iconCard').className='card';var cur=P.icon||'';
-if(!IC)IC=YumeIcon.field($('iconBox'),cur,function(v){icPick=v;$('iconSave').disabled=(v===((P&&P.icon)||''))});else if(icPick===null)IC.set(cur);
-$('iconSave').disabled=(icPick===null||icPick===cur);
-$('s3').textContent=cur?'設定済み':(P.iconOff?'運営が外した':'まだ（なくてもよい）');$('s3').className=cur?'done':'todo';
-// 運営が外したとき：本人が次にアイコンを選ぶまで、この欄に知らせを出す（Discord には知らせない）
-$('iconOff').className='note ng'+(P.iconOff&&!cur?'':' hide')}
-
-// 自分のネームプレートを、紙と同じ並びで描く（91mm×55mm、300dpi相当）
-// アイコンを選んでいる人は、番号の右に丸く入れる。QRコードの大きさと、まわりの白い余白は、アイコンのない人と同じにする（読み取りやすさを変えない）
-function rr(g,x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()}
-function drawPlate(withIcon){if(!P||!window.YumeQR)return Promise.resolve();var W=1075,H=650,F='"Zen Maru Gothic","Hiragino Maru Gothic ProN","Hiragino Sans","Noto Sans JP",sans-serif';
-var acc=P.group==='メンター'?'#ef6c00':P.group==='運営'?'#5e35b1':'#009688';
-var c=document.createElement('canvas');c.width=W;c.height=H;var g=c.getContext('2d');
-g.fillStyle='#fcfaf5';g.fillRect(0,0,W,H);g.fillStyle='#16213e';g.fillRect(0,0,W,132);
-g.textBaseline='middle';g.fillStyle='#fff';g.font='900 38px '+F;g.fillText('横須賀プログラミング"夢"アカデミー',48,68);
-g.font='900 30px '+F;var rw=g.measureText(P.group).width;g.fillStyle=acc;rr(g,W-rw-96,40,rw+52,56,28);g.fill();g.fillStyle='#fff';g.fillText(P.group,W-rw-70,69);
-g.fillStyle=acc;g.fillRect(0,132,18,H-132);
-var qs=330,qx=W-qs-48,qy=214;g.fillStyle='#fff';rr(g,qx-14,qy-14,qs+28,qs+28,18);g.fill();g.strokeStyle='#e1ded6';g.lineWidth=3;g.stroke();
-var q=YumeQR.make('yumeaka:'+P.no);if(q){var cell=qs/(q.size+4);g.fillStyle='#000';for(var y=0;y<q.size;y++)for(var x=0;x<q.size;x++)if(q.dark(x,y))g.fillRect(Math.floor(qx+(x+2)*cell),Math.floor(qy+(y+2)*cell),Math.ceil(cell),Math.ceil(cell))}
-var maxW=qx-14-62-44,size=168;g.fillStyle='#18181c';for(;size>60;size-=4){g.font='900 '+size+'px '+F;if(g.measureText(P.name).width<=maxW)break}g.font='900 '+size+'px '+F;g.fillText(P.name,62,305);
-g.font='900 62px '+F;var lab='No. '+P.no,lw=g.measureText(lab).width;g.strokeStyle=acc;g.lineWidth=6;rr(g,62,448,lw+56,100,22);g.stroke();g.fillStyle=acc;g.fillText(lab,90,500);
-var done=function(){var u=c.toDataURL('image/png');$('plateImg').src=u;$('plateSave').href=u;$('plateSave').setAttribute('download','yumeaka_nameplate_'+P.no+'.png')};
-// アイコンの丸：番号の枠の右、QRコードの白い枠より左（44px あける）。入りきらないときは小さくし、それでも入らなければ入れない
-var ic=withIcon&&window.YumeIcon&&YumeIcon.paint?String(P.icon||''):'';
-var ix=62+lw+56+40,room=(qx-14-44)-ix,d=Math.min(132,room-10);
-if(!ic||!YumeIcon.url(ic)||d<88){done();return Promise.resolve()}
-var cx=ix+5+d/2,cy=498;g.fillStyle='#fff';g.beginPath();g.arc(cx,cy,d/2+5,0,2*Math.PI);g.fill();
-return YumeIcon.paint(g,ic,cx,cy,d).then(function(){g.strokeStyle=acc;g.lineWidth=5;g.beginPath();g.arc(cx,cy,d/2+2.5,0,2*Math.PI);g.stroke();done()})}
-// アイコンを入れて描けなかったとき（画像を読めない端末など）は、アイコンなしで描き直す
-function plate(){if(!P)return;var go=function(){var bare=function(){try{drawPlate(false)}catch(e){}};try{drawPlate(true).catch(bare)}catch(e){bare()}};
-if(document.fonts&&document.fonts.load){var t=setTimeout(go,2500);Promise.all([document.fonts.load('900 60px "Zen Maru Gothic"',P.name+P.group+'横須賀プログラミング"夢"アカデミー No.0123456789-'),document.fonts.load('500 24px "Zen Maru Gothic"','横須賀プログラミング“夢”アカデミー')]).then(function(){clearTimeout(t);go()},function(){clearTimeout(t);go()})}else go()}
-
-function stopCam(){camTry++;if(stream){stream.getTracks().forEach(function(t){t.stop()});stream=null}$('v').srcObject=null}
-function startCam(){stopCam();var my=camTry;$('cam').className='cam';$('shotImg').className='hide';$('v').className='';$('shutterWrap').className='shutter';
-$('hint').textContent='カメラを準備しています。許可を聞かれたら「許可」を選んでください';
-if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){$('hint').textContent='この画面ではカメラが使えません';return}
-navigator.mediaDevices.getUserMedia({video:{facingMode:facing}}).then(function(s){if(my!==camTry){s.getTracks().forEach(function(t){t.stop()});return}
-stream=s;var v=$('v');v.srcObject=s;v.style.transform=facing==='user'?'scaleX(-1)':'';$('flip').textContent=facing==='user'?'外側のカメラ':'内側のカメラ';
-var p=v.play();if(p&&p.catch)p.catch(function(){});$('hint').textContent='顔を真ん中に入れて、赤い丸を押す'})
-.catch(function(e){if(my!==camTry)return;$('hint').textContent=(e.name==='NotAllowedError'?'カメラの使用が許可されていません。ブラウザの設定で許可してから、もう一度押してください':'カメラを開けませんでした（'+e.name+'）。もう一度「顔写真を撮る」を押してください');$('shutterWrap').className='shutter hide';$('shoot').className='btn'})}
-function closeCam(){stopCam();$('cam').className='cam hide';$('confirm').className='two hide';$('shoot').className='btn'}
-
-// 本名：全角の空白や、つづいた空白を、半角の空白1つに直す。ふりがな：カタカナや半角のカナを、ひらがなに直す（どちらも、入力欄を離れたときと、登録を押したときに直す）
-function fixReal(v){return String(v||'').replace(/[\s\u3000]+/g,' ').trim()}
-function fixKana(v){v=String(v||'');try{v=v.normalize('NFKC')}catch(e){}return v.replace(/[ァ-ヶ]/g,function(c){return String.fromCharCode(c.charCodeAt(0)-0x60)}).replace(/[\s\u3000]+/g,' ').trim()}
-$('real').addEventListener('blur',function(){$('real').value=fixReal($('real').value)});
-$('kana').addEventListener('blur',function(){$('kana').value=fixKana($('kana').value)});
-$('ok').onclick=function(){var n=$('name').value.replace(/\s+/g,' ').trim();if(!n){msg('ニックネームを入れてください。','ng');return}
-var o={op:'confirm',name:n};
-if(P&&P.needReal){var rl=fixReal($('real').value),kn=fixKana($('kana').value);$('real').value=rl;$('kana').value=kn;
-if(!rl){msg('本名を入れてください。','ng');return}
-if(!/^\S+( \S+)+$/.test(rl)){msg('本名は、姓と名の間にスペースを入れてください（例：山田 太郎）。','ng');$('real').focus();return}
-if(!kn){msg('ふりがなを入れてください。','ng');return}
-if(!/^[ぁ-ゖー]+( [ぁ-ゖー]+)*$/.test(kn)){msg('ふりがなは、ひらがなで入れてください。','ng');$('kana').focus();return}
-o.real=rl;o.kana=kn}
-call(o,function(r){if(r&&r.profile&&!r.profile.needReal){$('real').value='';$('kana').value=''}render(r);window.scrollTo({top:0,behavior:'smooth'})})};
-$('shoot').onclick=function(){msg('');$('shoot').className='btn hide';startCam()};
-$('pcancel').onclick=closeCam;
-$('iconSave').onclick=function(){if(icPick===null)return;$('iconSave').disabled=true;call({op:'icon',icon:icPick},function(r){if(r&&r.ok&&r.cls!=='ng')icPick=null;render(r);window.scrollTo({top:0,behavior:'smooth'})})};
-$('flip').onclick=function(){facing=facing==='user'?'environment':'user';startCam()};
-$('snap').onclick=function(){var v=$('v');if(!v.videoWidth)return;var s=Math.min(v.videoWidth,v.videoHeight);var c=document.createElement('canvas');c.width=280;c.height=280;
-c.getContext('2d').drawImage(v,(v.videoWidth-s)/2,(v.videoHeight-s)/2,s,s,0,0,280,280);
-shot=c.toDataURL('image/jpeg',0.72);if(shot.length>46000)shot=c.toDataURL('image/jpeg',0.5);
-stopCam();$('v').className='hide';$('shotImg').src=shot;$('shotImg').className='';$('shutterWrap').className='shutter hide';$('hint').textContent='この写真でよければ、下の「この写真で登録」を押す';$('confirm').className='two'};
-$('pretry').onclick=function(){$('confirm').className='two hide';startCam()};
-$('psave').onclick=function(){$('psave').disabled=true;call({op:'photo',image:shot},function(r){$('psave').disabled=false;
-if(r.saved){shot='';closeCam();render(r)}else{msg(r.message||'登録できませんでした。','ng')}})};
-window.addEventListener('pagehide',stopCam);
-
-if(!key){window.YumeKey.out()}else call({op:'me'},render);
-})();
-</script>
-<script src="staff.js?v=2"></script>
-<script src="linebreak.js?v=1"></script>
 </body>
 </html>
